@@ -65,7 +65,7 @@ jobs:
       - name: Tara (bulgular SARIF dosyasına yazılır; --fail-on yok, iş başarısız olmaz)
         if: github.event_name != 'pull_request'
         run: ./nobetci scan -T ./templates --root . -f sarif -o nobetci.sarif --silent
-      - name: Tara (pull_request: --no-ignore-file)
+      - name: "Tara (pull_request: --no-ignore-file)"
         if: github.event_name == 'pull_request'
         run: ./nobetci scan -T ./templates --root . --no-ignore-file --exclude 'testdata/**,**/testdata/**,vendor/**' -f sarif -o nobetci.sarif --silent
       - name: SARIF yükle

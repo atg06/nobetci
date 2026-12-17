@@ -1,0 +1,40 @@
+# No clickjacking protection (X-Frame-Options / frame-ancestors). Defensive audit template (nobetci, OZ-011).
+id: web-missing-clickjacking-protection
+info:
+  name: 'No clickjacking protection (X-Frame-Options / frame-ancestors)'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - headers
+    - clickjacking
+  description: 'The response sets neither X-Frame-Options nor a CSP frame-ancestors directive, so the page can be framed by any site (clickjacking).'
+  remediation: 'Send ''X-Frame-Options: DENY'' (or SAMEORIGIN) or add "frame-ancestors ''none''" / "frame-ancestors ''self''" to the Content-Security-Policy.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Frame-Options'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1021'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: header
+        header: X-Frame-Options
+        exists: false
+      - type: regex
+        part: header
+        regex:
+          - '(?mi)^content-security-policy:[^\n]*frame-ancestors'
+        negative: true

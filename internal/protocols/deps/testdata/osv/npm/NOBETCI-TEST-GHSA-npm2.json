@@ -1,0 +1,6 @@
+{
+  "id": "NOBETCI-TEST-GHSA-npm2",
+  "summary": "Uydurma düşük önemli zafiyet",
+  "database_specific": {"severity": "LOW"},
+  "affected": [{"package": {"ecosystem": "npm", "name": "@nobetci-test/scoped"}, "versions": ["0.5.0"]}]
+}

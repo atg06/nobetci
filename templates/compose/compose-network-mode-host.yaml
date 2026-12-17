@@ -1,0 +1,39 @@
+# Compose service uses the host network. Defensive audit template (nobetci, OZ-011).
+id: compose-network-mode-host
+info:
+  name: 'Compose service uses the host network'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - compose
+    - container
+    - network
+  description: 'network_mode: host removes network isolation, exposing host interfaces and localhost services to the container.'
+  remediation: 'Use user-defined networks and publish only the ports that are needed.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-653'
+    cis:
+      - 'Docker 5.9'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-7'
+      - 'SC-39'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].network_mode'
+        equals: host
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: remove-line
+  match: '^\s*network_mode:\s*["'']?host["'']?\s*$'

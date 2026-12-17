@@ -1,0 +1,12 @@
+# FAKE test fixture: deliberately insecure sshd_config
+Port 22
+Protocol 2,1
+PermitRootLogin yes
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+X11Forwarding yes
+MaxAuthTries 10
+HostbasedAuthentication yes
+Ciphers aes128-cbc,3des-cbc,aes256-ctr
+MACs hmac-md5,hmac-sha2-256
+UsePAM yes

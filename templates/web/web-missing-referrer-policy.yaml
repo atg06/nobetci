@@ -1,0 +1,35 @@
+# Referrer-Policy header is missing. Defensive audit template (nobetci, OZ-011).
+id: web-missing-referrer-policy
+info:
+  name: 'Referrer-Policy header is missing'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+    - privacy
+  description: 'No Referrer-Policy is set, so full URLs (possibly with sensitive query data) may leak to other sites.'
+  remediation: 'Send ''Referrer-Policy: strict-origin-when-cross-origin'' (or ''no-referrer'').'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Referrer-Policy'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-4'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: header
+        header: Referrer-Policy
+        exists: false

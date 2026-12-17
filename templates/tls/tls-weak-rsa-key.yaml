@@ -1,0 +1,32 @@
+# TLS certificate uses a weak RSA key. Defensive audit template (nobetci, OZ-011).
+id: tls-weak-rsa-key
+info:
+  name: 'TLS certificate uses a weak RSA key'
+  author: nobetci
+  severity: high
+  tags:
+    - tls
+    - ssl
+    - certificate
+    - key
+  description: 'The certificate public key is a legacy-size RSA key (512, 768 or 1024-2047 bits), which no longer provides adequate security. Elliptic-curve keys (224-521 bits) are not flagged.'
+  remediation: 'Reissue the certificate with an RSA key of at least 2048 bits (3072 recommended) or an ECDSA P-256 key.'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-326'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-12'
+      - 'SC-13'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.key_bits
+        regex:
+          - '^(512|768|1[0-9]{3}|20[0-3][0-9]|204[0-7])$'

@@ -1,0 +1,29 @@
+# Remote Registry service is not disabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-remote-registry-service-enabled
+info:
+  name: 'Remote Registry service is not disabled'
+  author: nobetci
+  severity: low
+  tags:
+    - windows
+    - remote-registry
+    - services
+    - attack-surface
+  description: 'The RemoteRegistry service start type is automatic (2) or manual (3), allowing remote callers to read and modify the registry if reachable and authorised.'
+  remediation: 'Disable the service: Set-Service RemoteRegistry -StartupType Disabled (registry HKLM\SYSTEM\CurrentControlSet\Services\RemoteRegistry\Start = 4). Group Policy: Computer Configuration > Windows Settings > Security Settings > System Services > Remote Registry = Disabled.'
+  references:
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\RemoteRegistry'
+    value: Start
+    matchers:
+      - type: path
+        path: dword
+        equals: [2, 3]
+    matchers-condition: and

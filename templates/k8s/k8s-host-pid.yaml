@@ -1,0 +1,37 @@
+# Pod shares the host PID namespace. Defensive audit template (nobetci, OZ-011).
+id: k8s-host-pid
+info:
+  name: 'Pod shares the host PID namespace'
+  author: nobetci
+  severity: high
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - isolation
+  description: 'hostPID: true lets containers see and interact with all node processes.'
+  remediation: 'Remove ''hostPID: true''.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/security/pod-security-standards/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-653'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-39'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: podSpec.hostPID
+        equals: true
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*hostPID:\s*)true\b'
+  replace: '${1}false'

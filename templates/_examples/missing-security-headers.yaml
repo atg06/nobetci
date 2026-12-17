@@ -1,0 +1,30 @@
+# Örnek şablon: yanıtta HSTS başlığı yok (yalnız pasif GET).
+id: example-missing-hsts
+info:
+  name: Strict-Transport-Security başlığı eksik
+  author: nobetci
+  severity: medium
+  tags: [web, headers, tls]
+  description: HTTPS yanıtında HSTS başlığı yok; tarayıcı HTTPS'e zorlanmıyor.
+  remediation: "Strict-Transport-Security: max-age=31536000; includeSubDomains başlığını ekleyin."
+  references:
+    - https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security
+  classification:
+    cwe-id:
+      - 'CWE-319'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: header
+        header: Strict-Transport-Security
+        exists: false

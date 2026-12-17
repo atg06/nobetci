@@ -1,0 +1,31 @@
+# Dockerfile pipes a download into a shell. Defensive audit template (nobetci, OZ-011).
+id: docker-curl-pipe-shell
+info:
+  name: 'Dockerfile pipes a download into a shell'
+  author: nobetci
+  severity: high
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - supply-chain
+  description: 'A RUN instruction downloads a script with curl or wget and executes it directly, trusting the remote content unconditionally.'
+  remediation: 'Download to a file, verify its checksum or signature, then execute it; prefer distribution packages.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-494'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SI-7'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^RUN\s.*\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b'

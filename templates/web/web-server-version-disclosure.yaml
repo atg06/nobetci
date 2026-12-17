@@ -1,0 +1,33 @@
+# Server header discloses software version. Defensive audit template (nobetci, OZ-011).
+id: web-server-version-disclosure
+info:
+  name: 'Server header discloses software version'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - disclosure
+    - headers
+  description: 'The Server header exposes product and version numbers that help attackers choose known exploits.'
+  remediation: 'Configure the web server to hide versions (e.g. ''ServerTokens Prod'' for Apache, ''server_tokens off'' for nginx).'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Server'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: Server
+        regex:
+          - '[A-Za-z][A-Za-z0-9_.-]*/[0-9]+(\.[0-9]+)+'

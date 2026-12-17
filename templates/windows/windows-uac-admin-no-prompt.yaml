@@ -1,0 +1,32 @@
+# UAC elevates administrators without prompting. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-uac-admin-no-prompt
+info:
+  name: 'UAC elevates administrators without prompting'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - uac
+    - privilege
+    - hardening
+  description: 'ConsentPromptBehaviorAdmin is 0, so administrators are elevated silently without consent or credentials.'
+  remediation: 'Set ConsentPromptBehaviorAdmin (REG_DWORD) under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System to 2 (prompt for consent on the secure desktop) or higher. Group Policy: Security Options > User Account Control: Behavior of the elevation prompt for administrators in Admin Approval Mode.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/user-account-control-behavior-of-the-elevation-prompt-for-administrators-in-admin-approval-mode'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-269'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-6'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+    value: ConsentPromptBehaviorAdmin
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

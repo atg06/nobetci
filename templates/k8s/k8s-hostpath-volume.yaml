@@ -1,0 +1,35 @@
+# Pod mounts a hostPath volume. Defensive audit template (nobetci, OZ-011).
+id: k8s-hostpath-volume
+info:
+  name: 'Pod mounts a hostPath volume'
+  author: nobetci
+  severity: high
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - isolation
+  description: 'hostPath volumes expose node files to the pod and are a common container-escape vector.'
+  remediation: 'Use emptyDir, PersistentVolumes or ConfigMaps/Secrets; if hostPath is unavoidable, make it read-only and narrowly scoped.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/security/pod-security-standards/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html'
+    - 'https://kubernetes.io/docs/concepts/storage/volumes/#hostpath'
+  classification:
+    cwe-id:
+      - 'CWE-668'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'AC-6'
+    mitre-attack:
+      - 'T1611'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'podSpec.volumes[*].hostPath'
+        exists: true

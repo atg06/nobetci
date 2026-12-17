@@ -1,0 +1,36 @@
+# SMB client does not require signing. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-smb-client-signing-not-required
+info:
+  name: 'SMB client does not require signing'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - smb
+    - signing
+    - network
+    - relay
+  description: 'RequireSecuritySignature is absent or 0 on the LanmanWorkstation, so this host will connect to SMB servers that do not sign.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters\RequireSecuritySignature (REG_DWORD) to 1. Group Policy: Security Options > Microsoft network client: Digitally sign communications (always) = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/microsoft-network-client-digitally-sign-communications-always'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-345'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SC-8'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters'
+    value: RequireSecuritySignature
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

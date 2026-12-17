@@ -1,0 +1,31 @@
+# TLS certificate uses a weak signature algorithm. Defensive audit template (nobetci, OZ-011).
+id: tls-weak-signature-algorithm
+info:
+  name: 'TLS certificate uses a weak signature algorithm'
+  author: nobetci
+  severity: high
+  tags:
+    - tls
+    - ssl
+    - certificate
+    - signature
+  description: 'The certificate is signed with MD5 or SHA-1, which are vulnerable to collision attacks.'
+  remediation: 'Reissue the certificate with a SHA-256 or stronger signature.'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-328'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-13'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.sig_alg
+        regex:
+          - '(?i)(md2|md5|sha1)'

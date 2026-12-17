@@ -1,0 +1,40 @@
+# ICMP redirects are accepted. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-accept-redirects
+info:
+  name: 'ICMP redirects are accepted'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'Accepting ICMP redirects lets a network attacker alter the host routing table.'
+  remediation: 'Set ''net.ipv4.conf.all.accept_redirects = 0'', ''net.ipv4.conf.default.accept_redirects = 0'' and the IPv6 equivalents.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-345'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+      - 'SC-7'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv[46]\.conf\.(all|default)\.accept_redirects\s*=\s*1\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv[46]\.conf\.(?:all|default)\.accept_redirects\s*=\s*)1(\s*(?:#.*)?)$'
+  replace: '${1}0${2}'

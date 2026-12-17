@@ -1,0 +1,36 @@
+# Apache server-status page is exposed. Defensive audit template (nobetci, OZ-011).
+id: web-apache-server-status
+info:
+  name: 'Apache server-status page is exposed'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - exposure
+    - apache
+  description: '/server-status is reachable and reveals request details, client addresses and internal URLs.'
+  remediation: 'Restrict mod_status to localhost or admin networks (''Require local'').'
+  references:
+    - 'https://httpd.apache.org/docs/current/mod/mod_status.html'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+      - 'AC-3'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/server-status'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        regex:
+          - 'Apache Server Status'

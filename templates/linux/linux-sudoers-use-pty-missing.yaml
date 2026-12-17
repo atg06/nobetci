@@ -1,0 +1,38 @@
+# Sudo does not require a pty. Defensive audit template (nobetci, OZ-011).
+id: linux-sudoers-use-pty-missing
+info:
+  name: 'Sudo does not require a pty'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - sudo
+    - hardening
+  description: 'sudoers does not enable ''Defaults use_pty'', which makes it easier for a background process to hijack the sudo session.'
+  remediation: 'Add ''Defaults use_pty'' to /etc/sudoers (edit with visudo).'
+  references:
+    - 'https://www.sudo.ws/docs/man/sudoers.man/'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/sudoers
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*Defaults\s+[^#\n]*\buse_pty\b'
+        negative: true
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: append-line
+  line: 'Defaults use_pty'
+  match: '^\s*Defaults\s+[^#]*\buse_pty\b'

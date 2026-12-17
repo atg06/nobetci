@@ -1,0 +1,42 @@
+# Container image runs as root. Defensive audit template (nobetci, OZ-011).
+id: docker-runs-as-root
+info:
+  name: 'Container image runs as root'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - least-privilege
+  description: 'The final build stage has no USER instruction (or switches to root), so the container process runs as root.'
+  remediation: 'Create an unprivileged user and add ''USER <name>'' before the entrypoint.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    cis:
+      - 'Docker 4.1'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: or
+    matchers:
+      - type: path
+        path: user
+        exists: false
+      - type: path
+        path: user
+        regex:
+          - '^(root|0)(:.*)?$'
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: append-line
+  line: 'USER 10001:10001'

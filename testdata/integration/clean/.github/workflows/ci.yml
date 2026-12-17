@@ -1,0 +1,18 @@
+# FAKE test fixture: hardened workflow
+name: ci
+on:
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Greet
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo "PR title is $PR_TITLE"
+      - name: Local action
+        uses: ./.github/actions/setup

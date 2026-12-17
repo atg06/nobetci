@@ -1,0 +1,34 @@
+# Content-Security-Policy allows unsafe-inline or unsafe-eval scripts. Defensive audit template (nobetci, OZ-011).
+id: web-csp-unsafe-directives
+info:
+  name: 'Content-Security-Policy allows unsafe-inline or unsafe-eval scripts'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - headers
+    - csp
+  description: 'The policy permits ''unsafe-inline'' or ''unsafe-eval'' in default-src or script-src, which largely defeats XSS protection.'
+  remediation: 'Remove ''unsafe-inline''/''unsafe-eval'' from script sources; use nonces or hashes for required inline scripts.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-18'
+      - 'SI-10'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: Content-Security-Policy
+        regex:
+          - '(?i)(default-src|script-src)[^;]*''unsafe-(inline|eval)'''

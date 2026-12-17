@@ -1,0 +1,39 @@
+# Deprecated unsecure workflow commands are enabled. Defensive audit template (nobetci, OZ-011).
+id: ci-gha-unsecure-commands-enabled
+info:
+  name: 'Deprecated unsecure workflow commands are enabled'
+  author: nobetci
+  severity: high
+  tags:
+    - ci
+    - github-actions
+    - supply-chain
+    - injection
+  description: 'ACTIONS_ALLOW_UNSECURE_COMMANDS=true re-enables set-env and add-path commands that can be abused for environment injection.'
+  remediation: 'Remove the variable and use the GITHUB_ENV and GITHUB_PATH files instead.'
+  references:
+    - 'https://github.blog/changelog/2020-10-01-github-actions-deprecating-set-env-and-add-path-commands/'
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+iac:
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^[^#\n]*ACTIONS_ALLOW_UNSECURE_COMMANDS\s*:\s*["'']?true\b'
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: remove-line
+  match: '^[^#]*ACTIONS_ALLOW_UNSECURE_COMMANDS\s*:\s*["'']?true\b.*$'

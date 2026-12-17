@@ -1,0 +1,34 @@
+# X-Content-Type-Options header is missing. Defensive audit template (nobetci, OZ-011).
+id: web-missing-x-content-type-options
+info:
+  name: 'X-Content-Type-Options header is missing'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+  description: 'Without ''X-Content-Type-Options: nosniff'', browsers may MIME-sniff responses and execute content as a different type.'
+  remediation: 'Send ''X-Content-Type-Options: nosniff'' on all responses.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Content-Type-Options'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: header
+        header: X-Content-Type-Options
+        exists: false

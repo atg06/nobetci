@@ -1,0 +1,2 @@
+# FAKE test fixture
+0 3 * * * root /usr/local/bin/backup.sh

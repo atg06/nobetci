@@ -1,0 +1,38 @@
+# pull_request_target workflow checks out pull request code. Defensive audit template (nobetci, OZ-011).
+id: ci-gha-pull-request-target-checkout
+info:
+  name: 'pull_request_target workflow checks out pull request code'
+  author: nobetci
+  severity: high
+  tags:
+    - ci
+    - github-actions
+    - supply-chain
+    - pwn-request
+  description: 'A workflow triggered by pull_request_target references the pull request head (SHA, ref or merge ref), so untrusted code may run with repository secrets and a write token.'
+  remediation: 'Use the ''pull_request'' trigger for untrusted code, or split into an unprivileged build workflow and a privileged workflow_run that never checks out or executes PR code.'
+  references:
+    - 'https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/'
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions'
+  classification:
+    cwe-id:
+      - 'CWE-829'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'SI-7'
+
+iac:
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^[^#\n]*\bpull_request_target\b'
+      - type: regex
+        regex:
+          - '(?m)^[^#\n]*(github\.event\.pull_request\.head\.(sha|ref|repo\.full_name)|github\.head_ref|refs/pull/\$\{\{[^}]*\}\}/(merge|head))'

@@ -1,0 +1,32 @@
+# Setuid file in a temporary directory. Defensive audit template (nobetci, OZ-011).
+id: linux-setuid-in-tmp
+info:
+  name: 'Setuid file in a temporary directory'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - permissions
+    - privilege
+  description: 'A setuid binary under /tmp or /var/tmp is a classic privilege-escalation or persistence indicator.'
+  remediation: 'Delete the file or clear the setuid bit (''chmod u-s <file>'') and review how it got there; mount /tmp with nosuid.'
+  references:
+    - 'https://www.cisecurity.org/cis-benchmarks'
+    - 'https://man7.org/linux/man-pages/man7/inode.7.html'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'CM-6'
+    mitre-attack:
+      - 'T1548.001'
+
+file:
+  - path:
+      - 'tmp/**'
+      - 'var/tmp/**'
+    permissions:
+      setuid: true

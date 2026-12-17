@@ -1,0 +1,30 @@
+# TLS certificate expires within 30 days. Defensive audit template (nobetci, OZ-011).
+id: tls-certificate-expires-soon
+info:
+  name: 'TLS certificate expires within 30 days'
+  author: nobetci
+  severity: medium
+  tags:
+    - tls
+    - ssl
+    - certificate
+  description: 'The certificate will expire in 30 days or less.'
+  remediation: 'Renew the certificate now and automate renewal (e.g. ACME).'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-298'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-17'
+      - 'SC-12'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.expires_30d
+        equals: true

@@ -1,0 +1,32 @@
+# Container image is unpinned or uses latest. Defensive audit template (nobetci, OZ-011).
+id: k8s-latest-image-tag
+info:
+  name: 'Container image is unpinned or uses latest'
+  author: nobetci
+  severity: medium
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - supply-chain
+  description: 'A container image has no tag or uses '':latest'', so rollouts are not reproducible and may pull unreviewed code.'
+  remediation: 'Pin images to a specific version or digest.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/containers/images/'
+  classification:
+    cwe-id:
+      - 'CWE-1357'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'CM-2'
+      - 'SI-7'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'allContainers[*].image'
+        regex:
+          - '(:latest$|^[^:@]+$|^[^@]*:[0-9]+/[^:@]+$)'

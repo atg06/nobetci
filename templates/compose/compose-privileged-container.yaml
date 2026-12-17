@@ -1,0 +1,42 @@
+# Compose service runs privileged. Defensive audit template (nobetci, OZ-011).
+id: compose-privileged-container
+info:
+  name: 'Compose service runs privileged'
+  author: nobetci
+  severity: high
+  tags:
+    - docker
+    - compose
+    - container
+    - privilege
+  description: 'A service sets privileged: true, giving the container nearly all host capabilities and device access.'
+  remediation: 'Remove ''privileged: true''; grant only the specific capabilities or devices required.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    cis:
+      - 'Docker 5.4'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'CM-7'
+    mitre-attack:
+      - 'T1611'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].privileged'
+        equals: true
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*privileged:\s*)true\b'
+  replace: '${1}false'

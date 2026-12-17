@@ -1,0 +1,41 @@
+# Compose service mounts the Docker socket. Defensive audit template (nobetci, OZ-011).
+id: compose-docker-socket-mount
+info:
+  name: 'Compose service mounts the Docker socket'
+  author: nobetci
+  severity: high
+  tags:
+    - docker
+    - compose
+    - container
+    - privilege
+  description: 'Mounting /var/run/docker.sock gives the container control of the Docker daemon, equivalent to root on the host.'
+  remediation: 'Remove the socket mount; use a restricted socket proxy or an API with limited permissions if control is required.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-668'
+    cis:
+      - 'Docker 5.31'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'SC-39'
+    mitre-attack:
+      - 'T1611'
+
+iac:
+  - kind: compose
+    matchers-condition: or
+    matchers:
+      - type: path
+        path: 'services[*].volumes[*]'
+        regex:
+          - 'docker\.sock'
+      - type: path
+        path: 'services[*].volumes[*].source'
+        regex:
+          - 'docker\.sock'

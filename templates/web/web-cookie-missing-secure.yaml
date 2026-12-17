@@ -1,0 +1,36 @@
+# Cookie set without the Secure attribute. Defensive audit template (nobetci, OZ-011).
+id: web-cookie-missing-secure
+info:
+  name: 'Cookie set without the Secure attribute'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - cookies
+  description: 'A cookie delivered over HTTPS lacks the Secure flag, so browsers may also send it over plain HTTP.'
+  remediation: 'Add the ''Secure'' attribute to every cookie set on HTTPS responses.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Set-Cookie'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-614'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-8'
+      - 'SC-23'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: url
+        regex:
+          - '^https://'
+      - type: path
+        path: 'cookies[*].secure'
+        equals: false

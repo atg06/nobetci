@@ -1,0 +1,31 @@
+# Legacy r-command trust file /etc/hosts.equiv is in use. Defensive audit template (nobetci, OZ-011).
+id: linux-hosts-equiv-present
+info:
+  name: 'Legacy r-command trust file /etc/hosts.equiv is in use'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - accounts
+    - legacy
+  description: '/etc/hosts.equiv defines trusted remote hosts for the legacy r-services, bypassing password authentication.'
+  remediation: 'Remove /etc/hosts.equiv and any ~/.rhosts files; use SSH keys instead.'
+  references:
+    - 'https://man7.org/linux/man-pages/man5/hosts.equiv.5.html'
+  classification:
+    cwe-id:
+      - 'CWE-287'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'AC-17'
+      - 'CM-7'
+
+file:
+  - path:
+      - etc/hosts.equiv
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*[^#\s]'
+    matchers-condition: and

@@ -1,0 +1,32 @@
+# RDP Network Level Authentication is disabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-rdp-nla-disabled
+info:
+  name: 'RDP Network Level Authentication is disabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - rdp
+    - remote-access
+    - authentication
+  description: 'UserAuthentication is 0 on the RDP-Tcp listener, so Remote Desktop sessions can be started without Network Level Authentication, exposing the logon screen to unauthenticated users.'
+  remediation: 'Require NLA: set HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp\UserAuthentication (REG_DWORD) to 1. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-287'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'AC-17'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
+    value: UserAuthentication
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

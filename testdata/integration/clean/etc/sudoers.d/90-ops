@@ -1,0 +1,2 @@
+# FAKE test fixture
+deploy ALL=(root) /usr/bin/systemctl restart app

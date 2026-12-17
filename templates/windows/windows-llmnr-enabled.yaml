@@ -1,0 +1,36 @@
+# LLMNR multicast name resolution is not disabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-llmnr-enabled
+info:
+  name: 'LLMNR multicast name resolution is not disabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - llmnr
+    - name-resolution
+    - network
+    - credential-theft
+  description: 'The Turn off multicast name resolution policy (EnableMulticast) is absent or not 0, so Link-Local Multicast Name Resolution stays active and can be abused for name-poisoning and credential capture.'
+  remediation: 'Set HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient\EnableMulticast (REG_DWORD) to 0. Group Policy: Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-300'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-20'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'
+    value: EnableMulticast
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: or

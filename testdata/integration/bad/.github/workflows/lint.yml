@@ -1,0 +1,11 @@
+# FAKE test fixture: workflow without a permissions block, block-style injection
+name: lint
+on: [push]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check
+        run: |
+          echo "starting"
+          echo "${{ github.head_ref }}"

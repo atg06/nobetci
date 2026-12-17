@@ -1,0 +1,35 @@
+# ASP.NET version headers are exposed. Defensive audit template (nobetci, OZ-011).
+id: web-aspnet-version-disclosure
+info:
+  name: 'ASP.NET version headers are exposed'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - disclosure
+    - headers
+  description: 'X-AspNet-Version or X-AspNetMvc-Version reveal the exact framework version.'
+  remediation: 'Disable them with <httpRuntime enableVersionHeader="false" /> and MvcHandler.DisableMvcResponseHeader = true.'
+  references:
+    - 'https://learn.microsoft.com/aspnet/'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: or
+    matchers:
+      - type: header
+        header: X-AspNet-Version
+        exists: true
+      - type: header
+        header: X-AspNetMvc-Version
+        exists: true

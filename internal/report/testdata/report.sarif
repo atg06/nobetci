@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Nöbetçi",
+          "version": "1.0.0",
+          "semanticVersion": "1.0.0",
+          "informationUri": "https://github.com/atg06/nobetci",
+          "rules": [
+            {
+              "id": "aws-access-key",
+              "name": "aws-access-key",
+              "shortDescription": {
+                "text": "AWS erişim anahtarı sızmış"
+              },
+              "fullDescription": {
+                "text": "Depoda AWS anahtarı var."
+              },
+              "help": {
+                "text": "Anahtarı iptal edin, döndürün; gizli bilgi yöneticisi kullanın.",
+                "markdown": "**Çözüm:** Anahtarı iptal edin, döndürün; gizli bilgi yöneticisi kullanın.\n\n**Referanslar:**\n- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html\n"
+              },
+              "helpUri": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "aws"
+                ],
+                "security-severity": "9.5",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "banner-info",
+              "name": "banner-info",
+              "shortDescription": {
+                "text": "Sürüm bilgisi görünüyor"
+              },
+              "fullDescription": {
+                "text": "Sürüm bilgisi görünüyor"
+              },
+              "help": {
+                "text": "Şablon bir çözüm önerisi belirtmemiş.",
+                "markdown": "**Çözüm:** Şablon bir çözüm önerisi belirtmemiş."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "http"
+                ],
+                "security-severity": "0.0",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "http-missing-hsts",
+              "name": "http-missing-hsts",
+              "shortDescription": {
+                "text": "HSTS başlığı yok"
+              },
+              "fullDescription": {
+                "text": "HSTS başlığı yok"
+              },
+              "help": {
+                "text": "Strict-Transport-Security başlığını ekleyin.",
+                "markdown": "**Çözüm:** Strict-Transport-Security başlığını ekleyin."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "http",
+                  "headers"
+                ],
+                "security-severity": "5.5",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "ssh-root-login",
+              "name": "ssh-root-login",
+              "shortDescription": {
+                "text": "SSH root girişi açık"
+              },
+              "fullDescription": {
+                "text": "Root ile doğrudan SSH girişine izin veriliyor."
+              },
+              "help": {
+                "text": "PermitRootLogin no yapın ve sshd'yi yeniden yükleyin.",
+                "markdown": "**Çözüm:** PermitRootLogin no yapın ve sshd'yi yeniden yükleyin.\n\n**Referanslar:**\n- https://man.openbsd.org/sshd_config\n- https://www.cisecurity.org/benchmark/distribution_independent_linux\n"
+              },
+              "helpUri": "https://man.openbsd.org/sshd_config",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssh",
+                  "linux",
+                  "hardening"
+                ],
+                "security-severity": "8.0",
+                "precision": "high"
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "şablon atlandı: x.yaml:4 hata"
+              }
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "aws-access-key",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "AWS erişim anahtarı sızmış: AKIA*** (maskeli)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///srv/app/.env"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "nobetciFingerprint/v1": "a359756f82a7f007"
+          },
+          "properties": {
+            "severity": "critical",
+            "target": "localhost"
+          }
+        },
+        {
+          "ruleId": "ssh-root-login",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "SSH root girişi açık: PermitRootLogin yes"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///etc/ssh/sshd_config"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "nobetciFingerprint/v1": "5c558bfd7e92afd2"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "localhost"
+          }
+        },
+        {
+          "ruleId": "ssh-root-login",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "SSH root girişi açık: PermitRootLogin yes"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///etc/ssh/sshd_config.d/50.conf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "nobetciFingerprint/v1": "8abe6c4c62eacd58"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "host2"
+          }
+        },
+        {
+          "ruleId": "http-missing-hsts",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "HSTS başlığı yok: strict-transport-security: (yok)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://example.test/"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "nobetciFingerprint/v1": "3c89a33e52b67826"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "https://example.test"
+          }
+        },
+        {
+          "ruleId": "banner-info",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Sürüm bilgisi görünüyor: Server: nginx"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://example.test/"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "nobetciFingerprint/v1": "1cad37363fed2848"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "https://example.test"
+          }
+        }
+      ]
+    }
+  ]
+}

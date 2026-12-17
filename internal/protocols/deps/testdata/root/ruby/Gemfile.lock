@@ -1,0 +1,7 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    nobetci-test-gem (3.0.0.rc1)
+
+DEPENDENCIES
+  nobetci-test-gem

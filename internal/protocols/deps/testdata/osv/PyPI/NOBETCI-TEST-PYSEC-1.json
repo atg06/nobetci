@@ -1,0 +1,9 @@
+{
+  "id": "NOBETCI-TEST-PYSEC-1",
+  "aliases": ["NOBETCI-TEST-CVE-2099-1003"],
+  "summary": "Uydurma PyPI zafiyeti",
+  "affected": [{
+    "package": {"ecosystem": "PyPI", "name": "nobetci-test-pylib"},
+    "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "2.0.0"}]}]
+  }]
+}

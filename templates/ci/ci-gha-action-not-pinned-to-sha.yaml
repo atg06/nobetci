@@ -1,0 +1,36 @@
+# Action is not pinned to a full commit SHA. Defensive audit template (nobetci, OZ-011).
+id: ci-gha-action-not-pinned-to-sha
+info:
+  name: 'Action is not pinned to a full commit SHA'
+  author: nobetci
+  severity: medium
+  tags:
+    - ci
+    - github-actions
+    - supply-chain
+  description: 'A ''uses:'' reference points at a tag or branch instead of an immutable 40-character commit SHA, so a moved tag or compromised repository can inject code into the workflow.'
+  remediation: 'Pin each third-party action to a full commit SHA (with the version in a trailing comment) and keep it updated with Dependabot or Renovate.'
+  references:
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions'
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions#using-third-party-actions'
+  classification:
+    cwe-id:
+      - 'CWE-829'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SI-7'
+      - 'SR-3'
+    mitre-attack:
+      - 'T1195.001'
+
+iac:
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*(?:-\s+)?uses:\s*["'']?[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@(?:[^\s"''#]{1,39}|[^\s"''#]{41,}|[^\s"''#]*[^0-9a-f\s"''#][^\s"''#]*)(?:["''\s#]|$)'

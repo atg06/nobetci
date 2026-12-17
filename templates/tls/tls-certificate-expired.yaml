@@ -1,0 +1,30 @@
+# TLS certificate has expired. Defensive audit template (nobetci, OZ-011).
+id: tls-certificate-expired
+info:
+  name: 'TLS certificate has expired'
+  author: nobetci
+  severity: high
+  tags:
+    - tls
+    - ssl
+    - certificate
+  description: 'The server presents an expired certificate; clients will reject or warn about the connection.'
+  remediation: 'Renew the certificate and automate renewal (e.g. ACME).'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-298'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-17'
+      - 'SC-12'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.expired
+        equals: true

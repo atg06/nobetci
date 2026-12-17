@@ -1,0 +1,39 @@
+# SSH protocol version 1 is enabled. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-protocol-1
+info:
+  name: 'SSH protocol version 1 is enabled'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'The legacy SSH-1 protocol has known cryptographic weaknesses and is removed from modern OpenSSH.'
+  remediation: 'Remove the ''Protocol'' directive or set ''Protocol 2''.'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-327'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+      - 'SC-13'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*Protocol\s+(1|[0-9,]*,1)\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*)Protocol\s+(?:1|[0-9,]*,1)\s*(?:#.*)?$'
+  replace: '${1}Protocol 2'

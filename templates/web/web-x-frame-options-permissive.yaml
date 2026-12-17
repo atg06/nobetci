@@ -1,0 +1,33 @@
+# X-Frame-Options allows framing by any origin. Defensive audit template (nobetci, OZ-011).
+id: web-x-frame-options-permissive
+info:
+  name: 'X-Frame-Options allows framing by any origin'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+    - clickjacking
+  description: 'X-Frame-Options is set to ALLOWALL or ALLOW-FROM, which is either permissive or ignored by modern browsers.'
+  remediation: 'Use ''X-Frame-Options: DENY'' or ''SAMEORIGIN'', and rely on CSP frame-ancestors for allow-lists.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Frame-Options'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1021'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: X-Frame-Options
+        regex:
+          - '(?i)allow'

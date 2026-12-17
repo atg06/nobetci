@@ -1,0 +1,36 @@
+# SMB server does not require signing. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-smb-server-signing-not-required
+info:
+  name: 'SMB server does not require signing'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - smb
+    - signing
+    - network
+    - relay
+  description: 'RequireSecuritySignature is absent or 0 on the LanmanServer, so SMB sessions to this host can be relayed or tampered with.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters\RequireSecuritySignature (REG_DWORD) to 1. Group Policy: Security Options > Microsoft network server: Digitally sign communications (always) = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/microsoft-network-server-digitally-sign-communications-always'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-345'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SC-8'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'
+    value: RequireSecuritySignature
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

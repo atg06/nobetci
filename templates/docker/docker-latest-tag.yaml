@@ -1,0 +1,41 @@
+# Base image uses the latest tag. Defensive audit template (nobetci, OZ-011).
+id: docker-latest-tag
+info:
+  name: 'Base image uses the latest tag or has no tag'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - supply-chain
+  description: 'A FROM instruction references '':latest'' or names an image with no tag or digest (for example FROM ubuntu), which implies :latest, makes builds non-reproducible and can pull in unreviewed changes. FROM scratch, digest-pinned images (@sha256:...), variable images and references to earlier build stages (matched through the dockerfile external-from field) are not reported.'
+  remediation: 'Pin the base image to a specific version tag, preferably an immutable digest (image@sha256:...).'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1357'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'CM-2'
+      - 'SI-7'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: or
+    # K-052: yalnizca external-from (onceki asama adina, scratch'e veya $degiskene atif yapmayan FROM
+    # imajlari) uzerinde calisir; resmi imaj listesine gerek yoktur. Digest ('@') iceren imaj hic eslesmez.
+    matchers:
+      # (a) acik :latest etiketi
+      - type: path
+        path: 'external-from[*].image'
+        regex:
+          - '(?i):latest$'
+      # (b) etiketsiz imaj: '@' yok ve son yol parcasinda ':' yok (kayit defteri portu etiket sayilmaz)
+      - type: path
+        path: 'external-from[*].image'
+        regex:
+          - '^(?:[^/@]*/)*[^/:@]+$'

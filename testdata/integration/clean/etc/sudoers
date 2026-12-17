@@ -1,0 +1,5 @@
+# FAKE test fixture
+Defaults env_reset
+Defaults use_pty
+root ALL=(ALL:ALL) ALL
+%admin ALL=(ALL) ALL

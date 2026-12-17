@@ -1,0 +1,30 @@
+# Sudoers files have loose permissions. Defensive audit template (nobetci, OZ-011).
+id: linux-sudoers-permissions
+info:
+  name: 'Sudoers files have loose permissions'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - sudo
+    - permissions
+  description: 'Sudoers files should be readable only by root (mode 0440 or stricter); extra permission bits allow tampering or disclosure.'
+  remediation: 'Run ''chmod 0440 /etc/sudoers /etc/sudoers.d/*'' and verify ownership is root:root.'
+  references:
+    - 'https://www.sudo.ws/docs/man/sudoers.man/'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-732'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'AC-6'
+
+file:
+  - path:
+      - etc/sudoers
+      - 'etc/sudoers.d/*'
+    permissions:
+      max-mode: '0440'

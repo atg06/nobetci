@@ -1,0 +1,8 @@
+{
+  "id": "NOBETCI-TEST-GEM-1",
+  "summary": "Uydurma gem zafiyeti",
+  "affected": [{
+    "package": {"ecosystem": "RubyGems", "name": "nobetci-test-gem"},
+    "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "3.0.0"}]}]
+  }]
+}

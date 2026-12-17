@@ -1,0 +1,30 @@
+# Windows automatic updates are disabled by policy. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-automatic-updates-disabled-by-policy
+info:
+  name: 'Windows automatic updates are disabled by policy'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - windows-update
+    - patching
+    - hardening
+  description: 'NoAutoUpdate is 1 under the Windows Update policy key, so updates are not installed automatically and the host may fall behind on security patches.'
+  remediation: 'Set HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoUpdate (REG_DWORD) to 0 or remove it. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Windows Update > Manage end user experience > Configure Automatic Updates = Enabled or Not Configured.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    owasp:
+      - 'A06:2021'
+    nist-800-53:
+      - 'SI-2'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+    value: NoAutoUpdate
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and

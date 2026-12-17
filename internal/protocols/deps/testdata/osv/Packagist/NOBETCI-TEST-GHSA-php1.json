@@ -1,0 +1,8 @@
+{
+  "id": "NOBETCI-TEST-GHSA-php1",
+  "summary": "Uydurma Packagist zafiyeti",
+  "affected": [{
+    "package": {"ecosystem": "Packagist", "name": "nobetci-test/php-lib"},
+    "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "1.0.0"}]}]
+  }]
+}

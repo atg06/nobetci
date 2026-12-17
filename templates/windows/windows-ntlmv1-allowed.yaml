@@ -1,0 +1,32 @@
+# LAN Manager authentication level allows LM or NTLMv1. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-ntlmv1-allowed
+info:
+  name: 'LAN Manager authentication level allows LM or NTLMv1'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - ntlm
+    - authentication
+    - legacy-protocol
+  description: 'LmCompatibilityLevel is below 3, so the host may send LM or NTLMv1 responses, which are weak and easily cracked.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\LmCompatibilityLevel (REG_DWORD) to 5 (send NTLMv2 only, refuse LM and NTLM). Group Policy: Security Options > Network security: LAN Manager authentication level = Send NTLMv2 response only. Refuse LM & NTLM.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-lan-manager-authentication-level'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-327'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'IA-5'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: LmCompatibilityLevel
+    matchers:
+      - type: path
+        path: dword
+        equals: [0, 1, 2]
+    matchers-condition: and

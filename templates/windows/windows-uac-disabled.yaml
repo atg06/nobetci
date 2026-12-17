@@ -1,0 +1,32 @@
+# User Account Control (Admin Approval Mode) is disabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-uac-disabled
+info:
+  name: 'User Account Control (Admin Approval Mode) is disabled'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - uac
+    - privilege
+    - hardening
+  description: 'EnableLUA is 0, which turns off User Account Control. Processes run with full administrator rights without elevation prompts.'
+  remediation: 'Enable UAC: set HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\EnableLUA (REG_DWORD) to 1 and reboot. Group Policy: Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options > User Account Control: Run all administrators in Admin Approval Mode = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/user-account-control-run-all-administrators-in-admin-approval-mode'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-269'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-6'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+    value: EnableLUA
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

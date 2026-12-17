@@ -1,0 +1,38 @@
+# SSH port 22 is exposed. Defensive audit template (nobetci, OZ-011).
+id: docker-expose-ssh
+info:
+  name: 'SSH port 22 is exposed'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - network
+  description: 'The image exposes port 22, suggesting an SSH daemon inside the container, which is rarely needed and expands the attack surface.'
+  remediation: 'Remove sshd from the image; use ''docker exec'' or the orchestrator for access.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-668'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+      - 'SC-7'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^EXPOSE\s+(\S+\s+)*22(/tcp|/udp)?(\s|$)'
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(EXPOSE(?:\s+\S+)*?)\s+22(?:/(?:tcp|udp))?(\s|$)'
+  replace: '${1}${2}'

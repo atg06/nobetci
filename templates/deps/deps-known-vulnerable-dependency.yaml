@@ -1,0 +1,29 @@
+# Known vulnerable dependency (SCA). Defensive audit template (nobetci, OZ-013).
+# Requires the offline OSV database: nobetci db update
+id: deps-known-vulnerable-dependency
+info:
+  name: 'Known vulnerable dependency'
+  author: nobetci
+  severity: medium
+  tags:
+    - deps
+    - sca
+    - supply-chain
+    - vulnerability
+  description: 'A package pinned in a lockfile (go.mod, package-lock.json, yarn.lock, requirements.txt, poetry.lock, Pipfile.lock, Cargo.lock, composer.lock, Gemfile.lock) matches a published OSV advisory. The finding severity comes from the advisory, not from this template.'
+  remediation: 'Upgrade the package to the fixed version shown in the finding metadata (fixed), regenerate the lockfile, and re-run the scan. If no fix exists, evaluate mitigations or replace the dependency.'
+  references:
+    - 'https://osv.dev/'
+    - 'https://ossf.github.io/osv-schema/'
+    - 'https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/'
+  classification:
+    cwe-id:
+      - 'CWE-1395'
+    owasp:
+      - 'A06:2021'
+    nist-800-53:
+      - 'SI-2'
+      - 'RA-5'
+
+deps:
+  - ecosystems: []

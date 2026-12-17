@@ -1,0 +1,5 @@
+{
+  "packages": [
+    {"name": "nobetci-test/php-lib", "version": "v1.0.0-RC1"}
+  ]
+}

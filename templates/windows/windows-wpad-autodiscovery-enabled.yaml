@@ -1,0 +1,33 @@
+# WinHTTP WPAD auto-discovery is not disabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-wpad-autodiscovery-enabled
+info:
+  name: 'WinHTTP WPAD auto-discovery is not disabled'
+  author: nobetci
+  severity: low
+  tags:
+    - windows
+    - wpad
+    - proxy
+    - network
+  description: 'DisableWpad is absent or not 1, so WinHTTP may perform Web Proxy Auto-Discovery, which can be abused to redirect traffic through a rogue proxy.'
+  remediation: 'Set HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp\DisableWpad (REG_DWORD) to 1 and disable the WinHTTP Web Proxy Auto-Discovery Service if not required; use an explicit proxy configuration.'
+  references:
+    - 'https://learn.microsoft.com/en-us/security-updates/securitybulletins/2016/ms16-077'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-300'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-20'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp'
+    value: DisableWpad
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+        negative: true
+    matchers-condition: and

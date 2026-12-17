@@ -1,0 +1,11 @@
+# FAKE test fixture: hardened compose file
+services:
+  web:
+    image: nginx:1.27.0
+    read_only: true
+    cap_drop:
+      - ALL
+    ports:
+      - "8080:80"
+    environment:
+      - DB_PASSWORD=${DB_PASSWORD}

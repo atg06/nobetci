@@ -1,0 +1,30 @@
+# Weak TLS cipher suite negotiated. Defensive audit template (nobetci, OZ-011).
+id: tls-weak-cipher-suite
+info:
+  name: 'Weak TLS cipher suite negotiated'
+  author: nobetci
+  severity: high
+  tags:
+    - tls
+    - ssl
+    - cipher
+  description: 'The negotiated cipher suite is classified as insecure (for example RC4, 3DES or CBC with SHA-256 MAC issues).'
+  remediation: 'Restrict cipher suites to AEAD suites (AES-GCM, ChaCha20-Poly1305) with forward secrecy.'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-327'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+      - 'SC-13'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: weak_cipher
+        equals: true

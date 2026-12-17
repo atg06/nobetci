@@ -1,0 +1,38 @@
+# Password maximum age is too long. Defensive audit template (nobetci, OZ-011).
+id: linux-logindefs-pass-max-days
+info:
+  name: 'Password maximum age is too long'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - login-defs
+    - passwords
+  description: 'PASS_MAX_DAYS above 365 (or 99999) effectively disables password expiry.'
+  remediation: 'Set ''PASS_MAX_DAYS 365'' or lower in /etc/login.defs and apply with ''chage'' to existing users.'
+  references:
+    - 'https://man7.org/linux/man-pages/man5/login.defs.5.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-262'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'IA-5'
+      - 'IA-5(1)'
+
+file:
+  - path:
+      - etc/login.defs
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*PASS_MAX_DAYS\s+(36[6-9]|3[7-9][0-9]|[4-9][0-9]{2}|[0-9]{4,})\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*PASS_MAX_DAYS\s+)(?:36[6-9]|3[7-9][0-9]|[4-9][0-9]{2}|[0-9]{4,})\b.*$'
+  replace: '${1}365'

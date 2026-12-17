@@ -1,0 +1,14 @@
+# FAKE test fixture: hardened workflow with block-style run
+name: lint
+on: [push]
+permissions: read-all
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "starting"
+          echo "$BRANCH"

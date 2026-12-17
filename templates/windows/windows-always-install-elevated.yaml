@@ -1,0 +1,39 @@
+# Windows Installer AlwaysInstallElevated is enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-always-install-elevated
+info:
+  name: 'Windows Installer AlwaysInstallElevated is enabled'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - installer
+    - privilege-escalation
+    - hardening
+  description: 'AlwaysInstallElevated is 1 (in HKLM or HKCU), so any user can install MSI packages with SYSTEM privileges, a well-known local privilege escalation path.'
+  remediation: 'Set AlwaysInstallElevated (REG_DWORD) to 0 or remove it under HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer and HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer. Group Policy: Administrative Templates > Windows Components > Windows Installer > Always install with elevated privileges = Disabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows/win32/msi/alwaysinstallelevated'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-269'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-6'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer'
+    value: AlwaysInstallElevated
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and
+  - key: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer'
+    value: AlwaysInstallElevated
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and

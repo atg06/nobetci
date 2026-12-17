@@ -1,0 +1,32 @@
+# Automatic Windows logon is enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-autologon-enabled
+info:
+  name: 'Automatic Windows logon is enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - winlogon
+    - authentication
+    - credentials
+  description: 'AutoAdminLogon is 1, so Windows signs in automatically at boot; the credentials used are typically stored on the host.'
+  remediation: 'Set HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\AutoAdminLogon (REG_SZ) to 0 and remove any DefaultPassword value. Require interactive sign-in.'
+  references:
+    - 'https://learn.microsoft.com/en-us/sysinternals/downloads/autologon'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-256'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'IA-5'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+    value: AutoAdminLogon
+    matchers:
+      - type: path
+        path: data
+        equals: ['1']
+    matchers-condition: and

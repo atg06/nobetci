@@ -1,0 +1,39 @@
+# SSH weak MAC algorithms are enabled. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-weak-macs
+info:
+  name: 'SSH weak MAC algorithms are enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'The MACs directive allows MD5, truncated SHA-1 or 64-bit UMAC algorithms.'
+  remediation: 'Restrict MACs to encrypt-then-MAC SHA-2 algorithms, e.g. ''MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com''.'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-328'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+      - 'SC-13'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*MACs\s+[^#\n]*(hmac-md5|hmac-sha1-96|umac-64|hmac-ripemd160)'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*MACs\s+)[^#]*(?:hmac-md5|hmac-sha1-96|umac-64|hmac-ripemd160).*$'
+  replace: '${1}hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com'

@@ -1,0 +1,43 @@
+# Untrusted GitHub context interpolated into a run script. Defensive audit template (nobetci, OZ-011).
+id: ci-gha-script-injection
+info:
+  name: 'Untrusted GitHub context interpolated into a run script'
+  author: nobetci
+  severity: high
+  tags:
+    - ci
+    - github-actions
+    - supply-chain
+    - injection
+  description: 'A run step interpolates attacker-controlled event data (issue or PR titles, bodies, branch names, commit messages) directly into a shell script, allowing command injection.'
+  remediation: 'Pass the value through an intermediate environment variable (''env: TITLE: ${{ github.event.issue.title }}'') and reference it as "$TITLE" in the script; never interpolate untrusted expressions into run.'
+  references:
+    - 'https://securitylab.github.com/resources/github-actions-untrusted-input/'
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions'
+  classification:
+    cwe-id:
+      - 'CWE-78'
+    owasp:
+      - 'A03:2021'
+    nist-800-53:
+      - 'SI-10'
+
+iac:
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*(?:-\s+)?run:\s*[^|>\s#][^\n]*\$\{\{\s*(github\.event\.(issue\.(title|body)|pull_request\.(title|body|head\.(ref|label|repo\.default_branch))|comment\.body|review\.body|review_comment\.body|discussion\.(title|body)|head_commit\.(message|author\.(email|name))|commits\[[^}\]]*\]\.(message|author\.(email|name)))|github\.head_ref)\s*\}\}'
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*(?:-\s+)?run:[ \t]*[|>][-+]?[ \t]*\n(?:[ \t]+[^\n:]*\n)*?[ \t]+[^\n]*\$\{\{\s*(github\.event\.(issue\.(title|body)|pull_request\.(title|body|head\.(ref|label|repo\.default_branch))|comment\.body|review\.body|review_comment\.body|discussion\.(title|body)|head_commit\.(message|author\.(email|name))|commits\[[^}\]]*\]\.(message|author\.(email|name)))|github\.head_ref)\s*\}\}'

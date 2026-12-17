@@ -1,0 +1,40 @@
+# Source-routed packets are accepted. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-source-routing
+info:
+  name: 'Source-routed packets are accepted'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'accept_source_route=1 allows senders to dictate the route of packets and bypass network controls.'
+  remediation: 'Set ''net.ipv4.conf.all.accept_source_route = 0'' and ''net.ipv4.conf.default.accept_source_route = 0'' (and IPv6).'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-290'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-7'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv[46]\.conf\.(all|default)\.accept_source_route\s*=\s*1\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv[46]\.conf\.(?:all|default)\.accept_source_route\s*=\s*)1(\s*(?:#.*)?)$'
+  replace: '${1}0${2}'

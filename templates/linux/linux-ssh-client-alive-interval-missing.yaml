@@ -1,0 +1,41 @@
+# SSH idle session timeout is not configured. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-client-alive-interval-missing
+info:
+  name: 'SSH idle session timeout is not configured'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'sshd_config does not set ClientAliveInterval, so idle or hung sessions are never terminated.'
+  remediation: 'Add ''ClientAliveInterval 300'' and ''ClientAliveCountMax 2'' to sshd_config.'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-613'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'AC-12'
+      - 'SC-10'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*ClientAliveInterval\s+[1-9]'
+        negative: true
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: append-line
+  line: 'ClientAliveInterval 300'
+  match: '(?i)^\s*ClientAliveInterval\s+[1-9]'
+  before: '(?i)^\s*Match\s'

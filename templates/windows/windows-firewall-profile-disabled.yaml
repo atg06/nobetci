@@ -1,0 +1,67 @@
+# Windows Defender Firewall is disabled for a profile. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-firewall-profile-disabled
+info:
+  name: 'Windows Defender Firewall is disabled for a profile'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - firewall
+    - network
+    - hardening
+  description: 'EnableFirewall is 0 for the Domain, Private (Standard) or Public profile, either by policy or in local settings, leaving the host without host-based filtering on that network type.'
+  remediation: 'Enable the firewall on all profiles: Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True. Group Policy: Computer Configuration > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Windows Defender Firewall Properties > Firewall state = On. Registry: EnableFirewall (REG_DWORD) = 1 under the WindowsFirewall policy profile keys.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows/client-management/mdm/firewall-csp'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-7'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile'
+    value: EnableFirewall
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

@@ -1,0 +1,38 @@
+# Dockerfile makes files world-writable. Defensive audit template (nobetci, OZ-011).
+id: docker-chmod-777
+info:
+  name: 'Dockerfile makes files world-writable'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - permissions
+  description: 'A RUN instruction applies mode 777 (or a+rwx), allowing any user in the container to modify the files.'
+  remediation: 'Grant the minimum permissions required (e.g. 755 for directories, 644 for files) and set the right owner with COPY --chown.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-732'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'AC-6'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^RUN\s.*\bchmod\s+(-[A-Za-z]+\s+)*(0?777|a\+rwx|ugo\+rwx)\b'
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(RUN\s.*\bchmod\s+(?:-[A-Za-z]+\s+)*)(?:0?777|a\+rwx|ugo\+rwx)\b'
+  replace: '${1}u=rwX,go=rX'

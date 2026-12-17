@@ -1,0 +1,33 @@
+# Compose image is unpinned or uses latest. Defensive audit template (nobetci, OZ-011).
+id: compose-image-latest-tag
+info:
+  name: 'Compose image is unpinned or uses latest'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - compose
+    - container
+    - supply-chain
+  description: 'A service image has no tag or uses '':latest'', so deployments are not reproducible.'
+  remediation: 'Pin images to a version tag or digest.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1357'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'CM-2'
+      - 'SI-7'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].image'
+        regex:
+          - '(:latest$|^[^:@$]+$)'

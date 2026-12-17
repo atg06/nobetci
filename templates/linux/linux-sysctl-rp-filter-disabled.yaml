@@ -1,0 +1,40 @@
+# Reverse path filtering is disabled. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-rp-filter-disabled
+info:
+  name: 'Reverse path filtering is disabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'rp_filter=0 disables source address validation and eases IP spoofing.'
+  remediation: 'Set ''net.ipv4.conf.all.rp_filter = 1'' and ''net.ipv4.conf.default.rp_filter = 1''.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-290'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-7'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv4\.conf\.(all|default)\.rp_filter\s*=\s*0\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv4\.conf\.(?:all|default)\.rp_filter\s*=\s*)0(\s*(?:#.*)?)$'
+  replace: '${1}1${2}'

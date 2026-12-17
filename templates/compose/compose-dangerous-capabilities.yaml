@@ -1,0 +1,35 @@
+# Compose service adds dangerous Linux capabilities. Defensive audit template (nobetci, OZ-011).
+id: compose-dangerous-capabilities
+info:
+  name: 'Compose service adds dangerous Linux capabilities'
+  author: nobetci
+  severity: high
+  tags:
+    - docker
+    - compose
+    - container
+    - capabilities
+  description: 'cap_add includes ALL, SYS_ADMIN, SYS_MODULE or SYS_PTRACE, which can be used to escape the container.'
+  remediation: 'Drop all capabilities (''cap_drop: [ALL]'') and add back only the minimal set required.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'CM-7'
+    mitre-attack:
+      - 'T1611'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].cap_add[*]'
+        regex:
+          - '^(ALL|SYS_ADMIN|SYS_MODULE|SYS_PTRACE)$'

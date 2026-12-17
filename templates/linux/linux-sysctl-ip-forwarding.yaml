@@ -1,0 +1,40 @@
+# IPv4 forwarding is enabled. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-ip-forwarding
+info:
+  name: 'IPv4 forwarding is enabled'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'net.ipv4.ip_forward=1 makes the host route packets, which is unwanted on non-router systems.'
+  remediation: 'Set ''net.ipv4.ip_forward = 0'' unless the host is a router, gateway or container host that needs it.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-668'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+      - 'SC-7'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv4\.ip_forward\s*=\s*1\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv4\.ip_forward\s*=\s*)1(\s*(?:#.*)?)$'
+  replace: '${1}0${2}'

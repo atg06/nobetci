@@ -1,0 +1,75 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test:
+    name: vet ve test (race)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.24"
+      - name: go vet
+        run: go vet -mod=vendor ./...
+      - name: go test -race
+        run: go test -mod=vendor -race ./...
+
+  cross:
+    name: derleme ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: windows
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.24"
+      - name: Derle
+        run: go build -mod=vendor -o nobetci-${{ matrix.goos }}-${{ matrix.goarch }} ./cmd/nobetci
+
+  sarif:
+    name: kendi deposunu tara (SARIF)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.24"
+      - name: Derle
+        run: go build -mod=vendor -o nobetci ./cmd/nobetci
+      # Kök .nobetciignore otomatik okunur (testdata/**, vendor/** dışlanır). K-038: gerçek SCA kapsamı için
+      # önce OSV veritabanı (yalnız Go ekosistemi) indirilir; --allow-missing-db KULLANILMAZ: veritabanı
+      # yoksa tarama çıkış 2 ile başarısız olur.
+      - name: OSV veritabanını indir (Go)
+        run: ./nobetci db update --ecosystems Go
+      # K-061: güvenilmeyen (fork) PR'da .nobetciignore ve nobetci:ignore bulguları gizleyebilir;
+      # pull_request olaylarında --no-ignore-file kullanılır, testdata/vendor yine --exclude ile dışlanır.
+      - name: Tara (bulgular SARIF dosyasına yazılır; --fail-on yok, iş başarısız olmaz)
+        if: github.event_name != 'pull_request'
+        run: ./nobetci scan -T ./templates --root . -f sarif -o nobetci.sarif --silent
+      - name: Tara (pull_request: --no-ignore-file)
+        if: github.event_name == 'pull_request'
+        run: ./nobetci scan -T ./templates --root . --no-ignore-file --exclude 'testdata/**,**/testdata/**,vendor/**' -f sarif -o nobetci.sarif --silent
+      - name: SARIF yükle
+        if: always()
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        with:
+          sarif_file: nobetci.sarif

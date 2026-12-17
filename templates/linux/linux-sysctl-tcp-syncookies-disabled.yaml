@@ -1,0 +1,40 @@
+# TCP SYN cookies are disabled. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-tcp-syncookies-disabled
+info:
+  name: 'TCP SYN cookies are disabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'tcp_syncookies=0 removes a protection against SYN flood denial of service.'
+  remediation: 'Set ''net.ipv4.tcp_syncookies = 1''.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-400'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-5'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv4\.tcp_syncookies\s*=\s*0\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv4\.tcp_syncookies\s*=\s*)0(\s*(?:#.*)?)$'
+  replace: '${1}1${2}'

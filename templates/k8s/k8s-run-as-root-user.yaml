@@ -1,0 +1,47 @@
+# Workload explicitly runs as root. Defensive audit template (nobetci, OZ-011).
+id: k8s-run-as-root-user
+info:
+  name: 'Workload explicitly runs as root'
+  author: nobetci
+  severity: high
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - least-privilege
+  description: 'runAsUser is 0 or runAsNonRoot is false, forcing root inside the container.'
+  remediation: 'Use a non-zero runAsUser and set runAsNonRoot: true.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/security/pod-security-standards/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html'
+    - 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: or
+    matchers:
+      - type: path
+        path: 'allContainers[*].securityContext.runAsUser'
+        equals: 0
+      - type: path
+        path: podSpec.securityContext.runAsUser
+        equals: 0
+      - type: path
+        path: 'allContainers[*].securityContext.runAsNonRoot'
+        equals: false
+      - type: path
+        path: podSpec.securityContext.runAsNonRoot
+        equals: false
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*runAsUser:\s*)0\b'
+  replace: '${1}10001'

@@ -1,0 +1,39 @@
+# Weak password hashing algorithm configured. Defensive audit template (nobetci, OZ-011).
+id: linux-logindefs-weak-encrypt-method
+info:
+  name: 'Weak password hashing algorithm configured'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - login-defs
+    - passwords
+  description: 'ENCRYPT_METHOD is MD5 or DES, which are fast to brute-force.'
+  remediation: 'Set ''ENCRYPT_METHOD SHA512'' or ''YESCRYPT'' in /etc/login.defs and force password changes.'
+  references:
+    - 'https://man7.org/linux/man-pages/man5/login.defs.5.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-916'
+      - 'CWE-328'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'IA-5(1)'
+      - 'SC-13'
+
+file:
+  - path:
+      - etc/login.defs
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*ENCRYPT_METHOD\s+(MD5|DES)\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*ENCRYPT_METHOD\s+)(?:MD5|DES)\b.*$'
+  replace: '${1}SHA512'

@@ -1,0 +1,33 @@
+# Referrer-Policy leaks full URLs. Defensive audit template (nobetci, OZ-011).
+id: web-referrer-policy-unsafe
+info:
+  name: 'Referrer-Policy leaks full URLs'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+    - privacy
+  description: 'Referrer-Policy is set to unsafe-url or no-referrer-when-downgrade, which sends full URLs to third parties.'
+  remediation: 'Use ''strict-origin-when-cross-origin'' or ''no-referrer''.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Referrer-Policy'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-4'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: Referrer-Policy
+        regex:
+          - '(?i)\b(unsafe-url|no-referrer-when-downgrade)\b'

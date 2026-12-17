@@ -1,0 +1,5 @@
+# FAKE test fixture
+PASS_MAX_DAYS   365
+PASS_MIN_DAYS   1
+UMASK           027
+ENCRYPT_METHOD  SHA512

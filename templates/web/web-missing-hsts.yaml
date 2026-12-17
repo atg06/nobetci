@@ -1,0 +1,39 @@
+# Strict-Transport-Security header is missing. Defensive audit template (nobetci, OZ-011).
+id: web-missing-hsts
+info:
+  name: 'Strict-Transport-Security header is missing'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - headers
+    - hsts
+  description: 'An HTTPS response does not send Strict-Transport-Security, so browsers are not forced to use HTTPS and users are exposed to downgrade and cookie-hijack attacks.'
+  remediation: 'Send ''Strict-Transport-Security: max-age=31536000; includeSubDomains'' on all HTTPS responses.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-319'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: path
+        path: url
+        regex:
+          - '^https://'
+      - type: header
+        header: Strict-Transport-Security
+        exists: false

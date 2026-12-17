@@ -1,0 +1,30 @@
+# TLS certificate does not match the host name. Defensive audit template (nobetci, OZ-011).
+id: tls-hostname-mismatch
+info:
+  name: 'TLS certificate does not match the host name'
+  author: nobetci
+  severity: high
+  tags:
+    - tls
+    - ssl
+    - certificate
+  description: 'The certificate subject alternative names do not cover the requested host, so clients will reject the connection.'
+  remediation: 'Issue a certificate that lists every served host name in its SAN extension.'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-297'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'SC-8'
+      - 'SC-23'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.hostname_match
+        equals: false

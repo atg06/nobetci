@@ -1,0 +1,40 @@
+# Sudoers disables authentication. Defensive audit template (nobetci, OZ-011).
+id: linux-sudoers-authenticate-disabled
+info:
+  name: 'Sudoers disables authentication'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - sudo
+    - hardening
+  description: 'A Defaults entry sets !authenticate, so sudo never asks for a password.'
+  remediation: 'Delete the ''!authenticate'' default and require authentication for privilege escalation.'
+  references:
+    - 'https://www.sudo.ws/docs/man/sudoers.man/'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-306'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'IA-11'
+      - 'AC-6'
+    mitre-attack:
+      - 'T1548.003'
+
+file:
+  - path:
+      - etc/sudoers
+      - 'etc/sudoers.d/*'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*Defaults[^#\n]*!authenticate'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: remove-line
+  match: '^\s*Defaults\s+!authenticate\s*(?:#.*)?$'

@@ -1,0 +1,35 @@
+# phpinfo() page is exposed. Defensive audit template (nobetci, OZ-011).
+id: web-exposed-phpinfo
+info:
+  name: 'phpinfo() page is exposed'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - exposure
+    - php
+  description: 'A phpinfo() page discloses PHP configuration, paths, environment variables and loaded modules.'
+  remediation: 'Delete phpinfo files from production servers.'
+  references:
+    - 'https://www.php.net/manual/en/function.phpinfo.php'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/phpinfo.php'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        regex:
+          - '<title>phpinfo\(\)|PHP Version [0-9]'

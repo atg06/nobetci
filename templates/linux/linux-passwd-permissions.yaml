@@ -1,0 +1,29 @@
+# /etc/passwd or /etc/group has loose permissions. Defensive audit template (nobetci, OZ-011).
+id: linux-passwd-permissions
+info:
+  name: '/etc/passwd or /etc/group has loose permissions'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - permissions
+  description: 'These files should not be writable by group or others; mode above 0644 allows tampering with account data.'
+  remediation: 'Run ''chmod 0644 /etc/passwd /etc/group''.'
+  references:
+    - 'https://man7.org/linux/man-pages/man5/passwd.5.html'
+    - 'https://man7.org/linux/man-pages/man5/shadow.5.html'
+  classification:
+    cwe-id:
+      - 'CWE-732'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/passwd
+      - etc/group
+    permissions:
+      max-mode: '0644'

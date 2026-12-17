@@ -1,0 +1,31 @@
+# AutoRun is not disabled for all drive types. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-autorun-not-disabled
+info:
+  name: 'AutoRun is not disabled for all drive types'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - autorun
+    - removable-media
+    - hardening
+  description: 'NoDriveTypeAutoRun is absent or not 255 (0xFF), so AutoRun/AutoPlay can still launch content from some drive types such as removable media.'
+  remediation: 'Set HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\NoDriveTypeAutoRun (REG_DWORD) to 255. Group Policy: Computer Configuration > Administrative Templates > Windows Components > AutoPlay Policies > Turn off AutoPlay = Enabled, All drives.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows/win32/shell/autoplay-reg'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+    value: NoDriveTypeAutoRun
+    matchers:
+      - type: path
+        path: dword
+        equals: [255]
+        negative: true
+    matchers-condition: and

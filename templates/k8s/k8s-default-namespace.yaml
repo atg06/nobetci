@@ -1,0 +1,32 @@
+# Workload uses the default namespace. Defensive audit template (nobetci, OZ-011).
+id: k8s-default-namespace
+info:
+  name: 'Workload uses the default namespace'
+  author: nobetci
+  severity: low
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - isolation
+  description: 'Resources are deployed to the ''default'' namespace (explicitly or by omission), which hinders RBAC and quota separation.'
+  remediation: 'Deploy workloads into dedicated namespaces and apply NetworkPolicies, quotas and RBAC per namespace.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: metadata.namespace
+        equals: default
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'allContainers[*].image'
+        exists: true
+      - type: path
+        path: metadata.namespace
+        exists: false

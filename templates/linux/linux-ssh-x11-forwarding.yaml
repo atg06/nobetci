@@ -1,0 +1,39 @@
+# SSH X11 forwarding is enabled. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-x11-forwarding
+info:
+  name: 'SSH X11 forwarding is enabled'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'X11Forwarding yes widens the attack surface of the SSH session; most servers do not need it.'
+  remediation: 'Set ''X11Forwarding no'' unless graphical forwarding is required.'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-668'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-17'
+      - 'CM-7'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*X11Forwarding\s+yes\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*)X11Forwarding\s+yes\b.*$'
+  replace: '${1}X11Forwarding no'

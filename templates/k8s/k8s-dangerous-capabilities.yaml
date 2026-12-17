@@ -1,0 +1,36 @@
+# Container adds dangerous capabilities. Defensive audit template (nobetci, OZ-011).
+id: k8s-dangerous-capabilities
+info:
+  name: 'Container adds dangerous capabilities'
+  author: nobetci
+  severity: high
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - capabilities
+  description: 'capabilities.add includes ALL, SYS_ADMIN, SYS_MODULE, SYS_PTRACE or NET_ADMIN, which can be used for container escape or network tampering.'
+  remediation: 'Drop all capabilities and add back only the minimal set required; never add SYS_ADMIN.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/security/pod-security-standards/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html'
+    - 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'CM-7'
+    mitre-attack:
+      - 'T1611'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'allContainers[*].securityContext.capabilities.add[*]'
+        regex:
+          - '^(ALL|SYS_ADMIN|SYS_MODULE|SYS_PTRACE|NET_ADMIN)$'

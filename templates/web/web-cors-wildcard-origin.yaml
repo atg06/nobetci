@@ -1,0 +1,33 @@
+# CORS allows any origin. Defensive audit template (nobetci, OZ-011).
+id: web-cors-wildcard-origin
+info:
+  name: 'CORS allows any origin'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - cors
+    - headers
+  description: 'Access-Control-Allow-Origin is ''*'', letting any website read this response from a browser; unsafe if the data is not public.'
+  remediation: 'Restrict Access-Control-Allow-Origin to an explicit allow-list of trusted origins.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Access-Control-Allow-Origin'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-942'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: Access-Control-Allow-Origin
+        equals: '*'

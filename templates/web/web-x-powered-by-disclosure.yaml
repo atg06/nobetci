@@ -1,0 +1,32 @@
+# X-Powered-By header discloses technology. Defensive audit template (nobetci, OZ-011).
+id: web-x-powered-by-disclosure
+info:
+  name: 'X-Powered-By header discloses technology'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - disclosure
+    - headers
+  description: 'The X-Powered-By header reveals the application framework or runtime, aiding fingerprinting.'
+  remediation: 'Remove the header (e.g. ''app.disable("x-powered-by")'' in Express, ''expose_php = Off'' in PHP).'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Powered-By'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: header
+        header: X-Powered-By
+        exists: true

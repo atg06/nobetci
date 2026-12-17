@@ -1,0 +1,35 @@
+# LSA protected process (RunAsPPL) is not enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-lsa-protection-disabled
+info:
+  name: 'LSA protected process (RunAsPPL) is not enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - lsa
+    - credential-theft
+    - hardening
+  description: 'RunAsPPL is absent or 0, so the Local Security Authority process is not running as a protected process and is easier to read or inject into.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\RunAsPPL (REG_DWORD) to 1 (or 2 with UEFI variable on supported builds) and reboot. Group Policy: Computer Configuration > Administrative Templates > System > Local Security Authority > Configures LSASS to run as a protected process.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-522'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-39'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: RunAsPPL
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

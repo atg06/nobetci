@@ -1,0 +1,33 @@
+# Örnek şablon: sshd_config içinde root girişine izin verilmesi.
+id: example-ssh-root-login
+info:
+  name: SSH root girişine izin veriliyor
+  author: nobetci
+  severity: high
+  tags: [ssh, linux, hardening]
+  description: sshd_config dosyasında PermitRootLogin yes ayarı bulundu.
+  remediation: "PermitRootLogin no (ya da prohibit-password) yapın ve sshd servisini yeniden yükleyin."
+  references:
+    - https://man.openbsd.org/sshd_config#PermitRootLogin
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'AC-17'
+
+file:
+  - paths:
+      - etc/ssh/sshd_config
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*PermitRootLogin\s+yes\b'
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*)PermitRootLogin\s+yes\b.*$'
+  replace: '${1}PermitRootLogin no'

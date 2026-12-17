@@ -1,0 +1,31 @@
+# SMBv1 client driver is enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-smb1-client-enabled
+info:
+  name: 'SMBv1 client driver is enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - smb
+    - network
+    - legacy-protocol
+  description: 'The mrxsmb10 SMBv1 client driver start type is automatic or manual, so the host can still connect to servers using SMBv1.'
+  remediation: 'Disable the SMBv1 client driver: set HKLM\SYSTEM\CurrentControlSet\Services\mrxsmb10\Start (REG_DWORD) to 4 and remove the SMB1Protocol-Client optional feature. Group Policy: Computer Configuration > Administrative Templates > MS Security Guide > Configure SMB v1 client driver (set to Disable driver).'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    owasp:
+      - 'A06:2021'
+    nist-800-53:
+      - 'CM-7'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Services\mrxsmb10'
+    value: Start
+    missing-is: skip
+    matchers:
+      - type: path
+        path: dword
+        equals: [2, 3]
+    matchers-condition: and

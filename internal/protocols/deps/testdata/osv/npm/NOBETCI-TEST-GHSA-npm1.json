@@ -1,0 +1,10 @@
+{
+  "id": "NOBETCI-TEST-GHSA-npm1",
+  "aliases": ["NOBETCI-TEST-CVE-2099-1002"],
+  "summary": "Uydurma npm zafiyeti\nçok satırlı",
+  "database_specific": {"severity": "HIGH"},
+  "affected": [{
+    "package": {"ecosystem": "npm", "name": "nobetci-test-lib"},
+    "ranges": [{"type": "SEMVER", "events": [{"introduced": "1.0.0"}, {"fixed": "1.3.0"}]}]
+  }]
+}

@@ -1,0 +1,36 @@
+# Container resource limits are not set. Defensive audit template (nobetci, OZ-011).
+id: k8s-resource-limits-missing
+info:
+  name: 'Container resource limits are not set'
+  author: nobetci
+  severity: low
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - reliability
+  description: 'At least one container does not define resources.limits, so a single pod can exhaust node CPU or memory.'
+  remediation: 'Set CPU and memory requests and limits for every container.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/'
+  classification:
+    cwe-id:
+      - 'CWE-770'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-5'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    # K-043: quantifier all -> sertlestirilmis konteyner digerini maskelemez; son matcher bos Pod korumasidir.
+    matchers:
+      - type: path
+        path: 'allContainers[*].resources.limits'
+        quantifier: all
+        exists: true
+        negative: true
+      - type: path
+        path: 'allContainers[*].image'
+        exists: true

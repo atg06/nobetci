@@ -1,0 +1,35 @@
+# Anonymous enumeration of SAM accounts and shares is allowed. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-anonymous-shares-enumeration-allowed
+info:
+  name: 'Anonymous enumeration of SAM accounts and shares is allowed'
+  author: nobetci
+  severity: low
+  tags:
+    - windows
+    - lsa
+    - anonymous
+    - enumeration
+  description: 'RestrictAnonymous is absent or 0, so anonymous users may enumerate account names and network shares.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\RestrictAnonymous (REG_DWORD) to 1. Group Policy: Security Options > Network access: Do not allow anonymous enumeration of SAM accounts and shares = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-access-do-not-allow-anonymous-enumeration-of-sam-accounts-and-shares'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: RestrictAnonymous
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

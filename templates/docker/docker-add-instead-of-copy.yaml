@@ -1,0 +1,41 @@
+# ADD used where COPY is sufficient. Defensive audit template (nobetci, OZ-011).
+id: docker-add-instead-of-copy
+info:
+  name: 'ADD used where COPY is sufficient'
+  author: nobetci
+  severity: low
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - best-practice
+  description: 'ADD has implicit behaviors (remote URLs, archive extraction) that can fetch or unpack unintended content.'
+  remediation: 'Use COPY for local files; fetch remote files explicitly in a RUN step with checksum verification.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-494'
+    cis:
+      - 'Docker 4.9'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SI-7'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^ADD\s+(--\S+\s+)*\S'
+
+# OZ-020 (F1): fix yalniz yerel, arsiv olmayan kaynaklara uygulanir; ADD <url>, .git ve .tar/.tgz/.tar.gz/.tar.xz/.tar.bz2/.zip
+# kaynaklari bulgu verir ama COPY'ye cevrilmez (ADD'in otomatik acma/indirme davranisi COPY'de yok).
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^ADD(\s+(?:--\S+\s+)*(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:2prtz]|:[^\s/2prtz])|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:a]|:[^\s/a]))?r|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:t]|:[^\s/t]))?ar|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tar)))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:bgx]|:[^\s/bgx]))?z|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.t]|:[^\s/\.t]))?gz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:r]|:[^\s/r]))?\.gz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:a]|:[^\s/a]))?r\.gz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:t]|:[^\s/t]))?ar\.gz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tar\.gz))))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tgz))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.t]|:[^\s/\.t]))?xz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:r]|:[^\s/r]))?\.xz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:a]|:[^\s/a]))?r\.xz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:t]|:[^\s/t]))?ar\.xz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tar\.xz))))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?txz))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:t]|:[^\s/t]))?bz|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tbz)))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:z]|:[^\s/z]))?2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:b]|:[^\s/b]))?z2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.t]|:[^\s/\.t]))?bz2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:r]|:[^\s/r]))?\.bz2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:a]|:[^\s/a]))?r\.bz2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:t]|:[^\s/t]))?ar\.bz2|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tar\.bz2))))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?tbz2))))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:i]|:[^\s/i]))?p|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:z]|:[^\s/z]))?ip|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?zip)))|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:i]|:[^\s/i]))?t|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:g]|:[^\s/g]))?it|(?:(?:(?:[^\s:]|:[^\s/])*(?:[^\s:\.]|:[^\s/\.]))?git))))\s+)+\S+\s*)$'
+  replace: 'COPY${1}'

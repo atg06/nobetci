@@ -1,0 +1,9 @@
+{
+  "id": "NOBETCI-TEST-RUSTSEC-1",
+  "summary": "Uydurma crate zafiyeti",
+  "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"}],
+  "affected": [{
+    "package": {"ecosystem": "crates.io", "name": "nobetci-test-crate"},
+    "ranges": [{"type": "SEMVER", "events": [{"introduced": "0.3.0"}, {"fixed": "0.3.2"}]}]
+  }]
+}

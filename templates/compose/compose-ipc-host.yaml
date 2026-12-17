@@ -1,0 +1,38 @@
+# Compose service shares the host IPC namespace. Defensive audit template (nobetci, OZ-011).
+id: compose-ipc-host
+info:
+  name: 'Compose service shares the host IPC namespace'
+  author: nobetci
+  severity: medium
+  tags:
+    - docker
+    - compose
+    - container
+    - isolation
+  description: 'ipc: host exposes host shared memory segments to the container.'
+  remediation: 'Remove ''ipc: host'' or use ''ipc: shareable'' / service-scoped IPC.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-653'
+    cis:
+      - 'Docker 5.16'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-39'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].ipc'
+        equals: host
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: remove-line
+  match: '^\s*ipc:\s*["'']?host["'']?\s*$'

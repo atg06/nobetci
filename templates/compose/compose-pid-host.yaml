@@ -1,0 +1,38 @@
+# Compose service shares the host PID namespace. Defensive audit template (nobetci, OZ-011).
+id: compose-pid-host
+info:
+  name: 'Compose service shares the host PID namespace'
+  author: nobetci
+  severity: high
+  tags:
+    - docker
+    - compose
+    - container
+    - isolation
+  description: 'pid: host lets the container see and signal every host process.'
+  remediation: 'Remove ''pid: host'' unless required for a trusted monitoring tool, and restrict capabilities.'
+  references:
+    - 'https://docs.docker.com/reference/compose-file/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-653'
+    cis:
+      - 'Docker 5.15'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-39'
+
+iac:
+  - kind: compose
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'services[*].pid'
+        equals: host
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: remove-line
+  match: '^\s*pid:\s*["'']?host["'']?\s*$'

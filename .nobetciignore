@@ -1,0 +1,5 @@
+# Nöbetçi öz-tarama dışlamaları (gitignore benzeri; bkz. docs/README.md)
+# Bilerek zayıf test fixture'ları ve vendor'lı üçüncü taraf kod.
+testdata/**
+**/testdata/**
+vendor/**

@@ -1,0 +1,31 @@
+# Cookie set without the SameSite attribute. Defensive audit template (nobetci, OZ-011).
+id: web-cookie-missing-samesite
+info:
+  name: 'Cookie set without the SameSite attribute'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - cookies
+  description: 'A cookie has no SameSite attribute, leaving behavior to browser defaults and weakening CSRF protection.'
+  remediation: 'Add ''SameSite=Lax'' (or ''Strict'') to cookies; use ''None; Secure'' only when cross-site use is required.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Set-Cookie'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1275'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'SC-23'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'cookies[*].samesite'
+        equals: ''

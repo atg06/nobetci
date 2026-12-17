@@ -1,0 +1,33 @@
+# Workflow pipes a download into a shell. Defensive audit template (nobetci, OZ-011).
+id: ci-gha-curl-pipe-shell
+info:
+  name: 'Workflow pipes a download into a shell'
+  author: nobetci
+  severity: medium
+  tags:
+    - ci
+    - github-actions
+    - supply-chain
+  description: 'A run step downloads a script with curl or wget and pipes it into a shell, executing unverified remote content with access to the job''s secrets.'
+  remediation: 'Download to a file, verify a pinned checksum or signature, and then execute it; prefer a pinned, verified action or package.'
+  references:
+    - 'https://docs.github.com/actions/security-guides/security-hardening-for-github-actions'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-494'
+    owasp:
+      - 'A08:2021'
+    nist-800-53:
+      - 'SI-7'
+
+iac:
+  - kind: yaml
+    path:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^[^#\n]*\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b'

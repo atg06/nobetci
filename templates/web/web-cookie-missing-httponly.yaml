@@ -1,0 +1,31 @@
+# Cookie set without the HttpOnly attribute. Defensive audit template (nobetci, OZ-011).
+id: web-cookie-missing-httponly
+info:
+  name: 'Cookie set without the HttpOnly attribute'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - cookies
+  description: 'A cookie lacks HttpOnly, so scripts can read it and an XSS flaw can steal session identifiers.'
+  remediation: 'Add ''HttpOnly'' to session and other sensitive cookies.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Set-Cookie'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-1004'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-23'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: 'cookies[*].httponly'
+        equals: false

@@ -1,0 +1,40 @@
+# ICMP redirects are sent. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-send-redirects
+info:
+  name: 'ICMP redirects are sent'
+  author: nobetci
+  severity: medium
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'send_redirects=1 makes a non-router host emit ICMP redirects that can be abused for traffic diversion.'
+  remediation: 'Set ''net.ipv4.conf.all.send_redirects = 0'' and ''net.ipv4.conf.default.send_redirects = 0''.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-16'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+      - 'SC-7'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*net\.ipv4\.conf\.(all|default)\.send_redirects\s*=\s*1\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*net\.ipv4\.conf\.(?:all|default)\.send_redirects\s*=\s*)1(\s*(?:#.*)?)$'
+  replace: '${1}0${2}'

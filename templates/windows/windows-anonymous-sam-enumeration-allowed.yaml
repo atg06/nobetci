@@ -1,0 +1,32 @@
+# Anonymous enumeration of SAM accounts is allowed. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-anonymous-sam-enumeration-allowed
+info:
+  name: 'Anonymous enumeration of SAM accounts is allowed'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - lsa
+    - anonymous
+    - enumeration
+  description: 'RestrictAnonymousSAM is 0, so anonymous users can enumerate local account names.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\RestrictAnonymousSAM (REG_DWORD) to 1. Group Policy: Security Options > Network access: Do not allow anonymous enumeration of SAM accounts = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-access-do-not-allow-anonymous-enumeration-of-sam-accounts'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-200'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: RestrictAnonymousSAM
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

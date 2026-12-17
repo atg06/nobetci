@@ -1,0 +1,35 @@
+# Virtualization-based security is not enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-vbs-not-enabled
+info:
+  name: 'Virtualization-based security is not enabled'
+  author: nobetci
+  severity: low
+  tags:
+    - windows
+    - vbs
+    - device-guard
+    - hardening
+  description: 'EnableVirtualizationBasedSecurity is absent or 0, so VBS-backed protections (HVCI, Credential Guard) are not enforced by policy.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\EnableVirtualizationBasedSecurity (REG_DWORD) to 1. Group Policy: Computer Configuration > Administrative Templates > System > Device Guard > Turn On Virtualization Based Security = Enabled. Requires compatible hardware and firmware.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-39'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard'
+    value: EnableVirtualizationBasedSecurity
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

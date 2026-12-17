@@ -1,0 +1,37 @@
+# HSTS max-age is too short. Defensive audit template (nobetci, OZ-011).
+id: web-hsts-short-max-age
+info:
+  name: 'HSTS max-age is too short'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+    - hsts
+  description: 'The Strict-Transport-Security max-age is below 10,000,000 seconds (about 116 days), which weakens the protection.'
+  remediation: 'Use a max-age of at least 31536000 (one year) once HTTPS is fully deployed.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-319'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'SC-8'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: path
+        path: url
+        regex:
+          - '^https://'
+      - type: header
+        header: Strict-Transport-Security
+        regex:
+          - '(?i)max-age\s*=\s*"?[0-9]{1,7}"?\s*(;|$)'

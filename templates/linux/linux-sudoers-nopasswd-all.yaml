@@ -1,0 +1,41 @@
+# Sudoers grants passwordless access to ALL commands. Defensive audit template (nobetci, OZ-011).
+id: linux-sudoers-nopasswd-all
+info:
+  name: 'Sudoers grants passwordless access to ALL commands'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - sudo
+    - hardening
+  description: 'A sudoers rule uses NOPASSWD: ALL, so a compromised account becomes root without any further authentication.'
+  remediation: 'Remove NOPASSWD from broad rules; if automation needs it, restrict the rule to specific commands and review it regularly.'
+  references:
+    - 'https://www.sudo.ws/docs/man/sudoers.man/'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-250'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-6'
+      - 'IA-11'
+    mitre-attack:
+      - 'T1548.003'
+
+file:
+  - path:
+      - etc/sudoers
+      - 'etc/sudoers.d/*'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^[^#\n]*NOPASSWD\s*:\s*ALL\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^([^#]*?)NOPASSWD\s*:\s*(ALL\b.*)$'
+  replace: '${1}${2}'

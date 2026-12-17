@@ -1,0 +1,32 @@
+# Microsoft Defender Antivirus is disabled by policy. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-defender-disabled-by-policy
+info:
+  name: 'Microsoft Defender Antivirus is disabled by policy'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - defender
+    - antivirus
+    - endpoint
+  description: 'DisableAntiSpyware is 1 under the Microsoft Defender Antivirus policy key, which turns the antivirus engine off.'
+  remediation: 'Remove the value or set HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\DisableAntiSpyware (REG_DWORD) to 0. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Turn off Microsoft Defender Antivirus = Disabled or Not Configured. Do this only if another managed antivirus is not the reason.'
+  references:
+    - 'https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SI-3'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender'
+    value: DisableAntiSpyware
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and

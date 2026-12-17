@@ -1,0 +1,32 @@
+# Defender real-time protection is disabled by policy. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-defender-realtime-disabled-by-policy
+info:
+  name: 'Defender real-time protection is disabled by policy'
+  author: nobetci
+  severity: high
+  tags:
+    - windows
+    - defender
+    - antivirus
+    - endpoint
+  description: 'DisableRealtimeMonitoring is 1 under the Microsoft Defender Antivirus policy key, turning off real-time protection.'
+  remediation: 'Remove the value or set HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection\DisableRealtimeMonitoring (REG_DWORD) to 0. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Real-time Protection > Turn off real-time protection = Disabled or Not Configured.'
+  references:
+    - 'https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SI-3'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'
+    value: DisableRealtimeMonitoring
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and

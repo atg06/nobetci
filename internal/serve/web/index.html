@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Nöbetçi · Panel</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">NÖBET<i>Çİ</i><span class="sub">panel · salt-okunur · yerel</span></div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div id="notice" class="notice" hidden></div>
+
+  <section class="cards" id="cards" aria-label="Son durum"></section>
+
+  <section class="panel">
+    <div class="ph"><h2>Severity trendi</h2><div class="legend" id="legend"></div></div>
+    <div class="chartbox" id="chartbox"></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>Çalıştırma zaman çizelgesi</h2><span class="hint">bir çalıştırmayı seçin</span></div>
+    <div class="timeline" id="timeline" role="listbox" aria-label="Çalıştırmalar"></div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="findings" aria-selected="true">Bulgular</button>
+    <button class="tab" role="tab" data-tab="diff" aria-selected="false">Fark</button>
+    <button class="tab" role="tab" data-tab="compliance" aria-selected="false">Uyum</button>
+  </nav>
+
+  <section id="view-findings" class="view">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Ara: kimlik, ad, hedef, konum, kanıt…" aria-label="Ara" autocomplete="off">
+      <div class="row">
+        <span id="sevchips" class="chips"></span>
+        <label class="sel">etiket <select id="tagsel"></select></label>
+        <label class="sel">protokol <select id="protosel"></select></label>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+    <div class="tablewrap"><table class="ft" id="ftable"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="view-diff" class="view" hidden>
+    <div class="tools"><div class="row">
+      <label class="sel">önceki <select id="diff-from"></select></label>
+      <span class="arrow">→</span>
+      <label class="sel">sonraki <select id="diff-to"></select></label>
+      <span class="count" id="diff-count"></span>
+    </div></div>
+    <div id="diff-body"></div>
+  </section>
+
+  <section id="view-compliance" class="view" hidden>
+    <p class="hint">Puan ya da yüzde yoktur; yalnız ihlal edilen kontroller listelenir (OZ-018).</p>
+    <div class="tablewrap"><table class="ft" id="ctable"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <footer class="foot">Nöbetçi paneli yalnız 127.0.0.1'e bağlanır; tarama başlatmaz, dosya yazmaz.</footer>
+</div>
+
+<aside class="drawer" id="drawer" hidden aria-label="Bulgu ayrıntısı">
+  <div class="dh"><span id="d-sev" class="badge"></span><button class="x" id="d-close" aria-label="Kapat">×</button></div>
+  <div id="d-body"></div>
+</aside>
+
+<script src="/chart.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

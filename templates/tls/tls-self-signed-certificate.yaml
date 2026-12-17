@@ -1,0 +1,29 @@
+# TLS certificate is self-signed. Defensive audit template (nobetci, OZ-011).
+id: tls-self-signed-certificate
+info:
+  name: 'TLS certificate is self-signed'
+  author: nobetci
+  severity: medium
+  tags:
+    - tls
+    - ssl
+    - certificate
+  description: 'The server certificate is signed by itself, so clients cannot verify the server identity through a trusted CA.'
+  remediation: 'Use a certificate issued by a trusted CA (public ACME CA or an internal CA distributed to clients).'
+  references:
+    - 'https://www.rfc-editor.org/rfc/rfc8996'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-295'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'SC-17'
+
+tls:
+  - matchers-condition: and
+    matchers:
+      - type: path
+        path: cert.self_signed
+        equals: true

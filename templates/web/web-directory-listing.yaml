@@ -1,0 +1,35 @@
+# Directory listing appears to be enabled. Defensive audit template (nobetci, OZ-011).
+id: web-directory-listing
+info:
+  name: 'Directory listing appears to be enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - exposure
+  description: 'The page looks like an automatic directory index, which can expose backups, source code or internal files.'
+  remediation: 'Disable autoindex (Apache: ''Options -Indexes''; nginx: ''autoindex off'').'
+  references:
+    - 'https://owasp.org/www-project-web-security-testing-guide/'
+    - 'https://cwe.mitre.org/data/definitions/548.html'
+  classification:
+    cwe-id:
+      - 'CWE-548'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-7'
+      - 'AC-3'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        regex:
+          - '(?i)(<title>Index of /|<h1>Index of /|Directory listing for /)'

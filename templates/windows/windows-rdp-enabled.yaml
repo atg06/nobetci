@@ -1,0 +1,30 @@
+# Remote Desktop connections are enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-rdp-enabled
+info:
+  name: 'Remote Desktop connections are enabled'
+  author: nobetci
+  severity: info
+  tags:
+    - windows
+    - rdp
+    - remote-access
+    - attack-surface
+  description: 'fDenyTSConnections is 0, so inbound Remote Desktop connections are allowed. Review whether RDP is required and how it is exposed.'
+  remediation: 'If RDP is not needed, set HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\fDenyTSConnections (REG_DWORD) to 1. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Connections > Allow users to connect remotely by using Remote Desktop Services = Disabled. If needed, restrict by firewall scope and require NLA.'
+  references:
+    - 'https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-17'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server'
+    value: fDenyTSConnections
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

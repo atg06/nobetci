@@ -1,0 +1,39 @@
+# SSH host-based authentication is enabled. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-hostbased-authentication
+info:
+  name: 'SSH host-based authentication is enabled'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'HostbasedAuthentication yes trusts client hostnames instead of user credentials.'
+  remediation: 'Set ''HostbasedAuthentication no'' and remove hosts.equiv/.shosts trust files.'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-287'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'IA-2'
+      - 'AC-17'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*HostbasedAuthentication\s+yes\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*)HostbasedAuthentication\s+yes\b.*$'
+  replace: '${1}HostbasedAuthentication no'

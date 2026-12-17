@@ -1,0 +1,39 @@
+# Root filesystem is writable. Defensive audit template (nobetci, OZ-011).
+id: k8s-read-only-root-filesystem-missing
+info:
+  name: 'Root filesystem is writable'
+  author: nobetci
+  severity: low
+  tags:
+    - kubernetes
+    - k8s
+    - container
+    - hardening
+  description: 'At least one container does not set readOnlyRootFilesystem: true, so an attacker can modify the container filesystem.'
+  remediation: 'Set ''securityContext.readOnlyRootFilesystem: true'' and mount writable emptyDir volumes only where needed.'
+  references:
+    - 'https://kubernetes.io/docs/concepts/security/pod-security-standards/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html'
+    - 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/'
+  classification:
+    cwe-id:
+      - 'CWE-732'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+      - 'SI-7'
+
+iac:
+  - kind: kubernetes
+    matchers-condition: and
+    # K-043: quantifier all -> sertlestirilmis konteyner digerini maskelemez; son matcher bos Pod korumasidir.
+    matchers:
+      - type: path
+        path: 'allContainers[*].securityContext.readOnlyRootFilesystem'
+        quantifier: all
+        equals: true
+        negative: true
+      - type: path
+        path: 'allContainers[*].image'
+        exists: true

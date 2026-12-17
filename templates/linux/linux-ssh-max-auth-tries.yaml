@@ -1,0 +1,38 @@
+# SSH MaxAuthTries is too high. Defensive audit template (nobetci, OZ-011).
+id: linux-ssh-max-auth-tries
+info:
+  name: 'SSH MaxAuthTries is too high'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - ssh
+    - hardening
+  description: 'MaxAuthTries above 4 gives attackers more password guesses per connection.'
+  remediation: 'Set ''MaxAuthTries 4'' (or lower).'
+  references:
+    - 'https://man.openbsd.org/sshd_config'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-307'
+    owasp:
+      - 'A07:2021'
+    nist-800-53:
+      - 'AC-7'
+
+file:
+  - path:
+      - etc/ssh/sshd_config
+      - 'etc/ssh/sshd_config.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?mi)^\s*MaxAuthTries\s+([5-9]|[1-9][0-9]+)\b'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '(?i)^(\s*)MaxAuthTries\s+(?:[5-9]|[1-9][0-9]+)\b.*$'
+  replace: '${1}MaxAuthTries 4'

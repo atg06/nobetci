@@ -1,0 +1,10 @@
+services:
+  web:
+    image: nginx:latest
+    privileged: true
+    ports:
+      - "80:80"
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: example

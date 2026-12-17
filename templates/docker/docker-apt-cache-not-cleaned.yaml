@@ -1,0 +1,28 @@
+# apt package lists are left in the image. Defensive audit template (nobetci, OZ-011).
+id: docker-apt-cache-not-cleaned
+info:
+  name: 'apt package lists are left in the image'
+  author: nobetci
+  severity: low
+  tags:
+    - docker
+    - dockerfile
+    - container
+    - best-practice
+  description: 'The Dockerfile installs packages with apt-get but never removes /var/lib/apt/lists, bloating the image and keeping stale metadata.'
+  remediation: 'Chain ''rm -rf /var/lib/apt/lists/*'' in the same RUN instruction as apt-get install, and use --no-install-recommends.'
+  references:
+    - 'https://docs.docker.com/build/building/best-practices/'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'
+
+iac:
+  - kind: dockerfile
+    matchers-condition: and
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^RUN\s.*\bapt-get\s+(-\S+\s+)*install\b'
+      - type: regex
+        regex:
+          - '/var/lib/apt/lists'
+        negative: true

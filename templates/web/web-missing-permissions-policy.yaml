@@ -1,0 +1,34 @@
+# Permissions-Policy header is missing. Defensive audit template (nobetci, OZ-011).
+id: web-missing-permissions-policy
+info:
+  name: 'Permissions-Policy header is missing'
+  author: nobetci
+  severity: low
+  tags:
+    - web
+    - headers
+  description: 'No Permissions-Policy is set, leaving powerful browser features (camera, geolocation, microphone) unrestricted for embedded content.'
+  remediation: 'Send a Permissions-Policy that disables unused features, e.g. ''Permissions-Policy: camera=(), microphone=(), geolocation=()''.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Permissions-Policy'
+    - 'https://owasp.org/www-project-secure-headers/'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: header
+        header: Permissions-Policy
+        exists: false

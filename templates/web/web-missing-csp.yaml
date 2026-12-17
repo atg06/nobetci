@@ -1,0 +1,36 @@
+# Content-Security-Policy header is missing. Defensive audit template (nobetci, OZ-011).
+id: web-missing-csp
+info:
+  name: 'Content-Security-Policy header is missing'
+  author: nobetci
+  severity: medium
+  tags:
+    - web
+    - headers
+    - csp
+  description: 'The response has no Content-Security-Policy, removing a strong defense-in-depth layer against XSS and data injection.'
+  remediation: 'Define a restrictive policy, e.g. "Content-Security-Policy: default-src ''self''; object-src ''none''; frame-ancestors ''self''", and tighten it iteratively.'
+  references:
+    - 'https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy'
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SC-18'
+      - 'CM-6'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: header
+        header: Content-Security-Policy
+        exists: false

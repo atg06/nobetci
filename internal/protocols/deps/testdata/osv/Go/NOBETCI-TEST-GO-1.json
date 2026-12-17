@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.6.0",
+  "id": "NOBETCI-TEST-GO-1",
+  "aliases": ["NOBETCI-TEST-CVE-2099-1001"],
+  "summary": "Uydurma Go zafiyeti",
+  "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+  "affected": [{
+    "package": {"ecosystem": "Go", "name": "example.test/vulnmod"},
+    "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.2.5"}]}]
+  }]
+}

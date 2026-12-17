@@ -1,0 +1,38 @@
+# Default umask leaves files readable by others. Defensive audit template (nobetci, OZ-011).
+id: linux-logindefs-permissive-umask
+info:
+  name: 'Default umask is more permissive than CIS 027'
+  author: nobetci
+  severity: low
+  tags:
+    - linux
+    - login-defs
+    - permissions
+  description: 'UMASK in /etc/login.defs is more permissive than 027: it does not remove all access for other users (last digit must be 7) or does not remove group write (middle digit must include the 2 bit), so new files can be readable by others or writable by the group (CIS recommends 027 or stricter; 026, 022 and 007 are reported, 027, 037, 077 and 0027 are not).'
+  remediation: 'Set ''UMASK 027'' (or 077) in /etc/login.defs.'
+  references:
+    - 'https://man7.org/linux/man-pages/man5/login.defs.5.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-276'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/login.defs
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^[ \t]*UMASK[ \t]+(?:0*[0-7]?|[0-7]*[0-6]|[0-7]*[0145][0-7])[ \t\r]*(?:#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^([ \t]*UMASK[ \t]+)(?:0*[0-7]?|[0-7]*[0-6]|[0-7]*[0145][0-7])[ \t\r]*(?:#.*)?$'
+  replace: '${1}027'

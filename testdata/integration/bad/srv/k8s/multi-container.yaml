@@ -1,0 +1,20 @@
+# FAKE test fixture: one hardened container masks a bare one (K-043)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: duo
+  namespace: prod
+spec:
+  containers:
+    - name: app
+      image: registry.invalid/app:1.0
+      resources:
+        limits: {cpu: 500m, memory: 256Mi}
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+    - name: sidecar
+      image: registry.invalid/sidecar:1.0

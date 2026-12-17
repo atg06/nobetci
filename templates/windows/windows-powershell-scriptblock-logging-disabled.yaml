@@ -1,0 +1,35 @@
+# PowerShell script block logging is not enabled. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-powershell-scriptblock-logging-disabled
+info:
+  name: 'PowerShell script block logging is not enabled'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - powershell
+    - logging
+    - detection
+  description: 'EnableScriptBlockLogging is absent or 0, so PowerShell script block content is not written to the event log, reducing visibility into script-based attacks.'
+  remediation: 'Set HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging\EnableScriptBlockLogging (REG_DWORD) to 1. Group Policy: Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell > Turn on PowerShell Script Block Logging = Enabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-778'
+    owasp:
+      - 'A09:2021'
+    nist-800-53:
+      - 'AU-12'
+
+winreg:
+  - key: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+    value: EnableScriptBlockLogging
+    matchers:
+      - type: path
+        path: exists
+        equals: false
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: or

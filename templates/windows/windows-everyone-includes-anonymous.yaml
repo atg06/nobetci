@@ -1,0 +1,32 @@
+# Everyone permissions apply to anonymous users. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-everyone-includes-anonymous
+info:
+  name: 'Everyone permissions apply to anonymous users'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - lsa
+    - anonymous
+    - permissions
+  description: 'EveryoneIncludesAnonymous is 1, so the Everyone group includes anonymous users and access granted to Everyone is also granted to unauthenticated sessions.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\EveryoneIncludesAnonymous (REG_DWORD) to 0. Group Policy: Security Options > Network access: Let Everyone permissions apply to anonymous users = Disabled.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-access-let-everyone-permissions-apply-to-anonymous-users'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-284'
+    owasp:
+      - 'A01:2021'
+    nist-800-53:
+      - 'AC-3'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: EveryoneIncludesAnonymous
+    matchers:
+      - type: path
+        path: dword
+        equals: [1]
+    matchers-condition: and

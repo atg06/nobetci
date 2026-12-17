@@ -1,0 +1,42 @@
+# Environment file is publicly accessible. Defensive audit template (nobetci, OZ-011).
+id: web-exposed-env-file
+info:
+  name: 'Environment file is publicly accessible'
+  author: nobetci
+  severity: high
+  tags:
+    - web
+    - exposure
+    - secrets
+  description: '/.env returns KEY=VALUE content; such files typically contain credentials and API keys.'
+  remediation: 'Remove the file from the web root, block dot-files in the server config, and rotate every credential it contained.'
+  references:
+    - 'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html'
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+  classification:
+    cwe-id:
+      - 'CWE-538'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'AC-3'
+      - 'SC-28'
+    mitre-attack:
+      - 'T1552.001'
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.env'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        regex:
+          - '(?m)^[A-Z][A-Z0-9_]{2,}='
+      - type: regex
+        regex:
+          - '(?i)<html'
+        negative: true

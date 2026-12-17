@@ -1,0 +1,32 @@
+# LAN Manager password hashes are stored. Defensive, read-only audit template (nobetci, OZ-017).
+id: windows-lm-hash-storage-enabled
+info:
+  name: 'LAN Manager password hashes are stored'
+  author: nobetci
+  severity: medium
+  tags:
+    - windows
+    - lsa
+    - credential-theft
+    - legacy-protocol
+  description: 'NoLMHash is 0, so weak LM password hashes are stored on the next password change.'
+  remediation: 'Set HKLM\SYSTEM\CurrentControlSet\Control\Lsa\NoLMHash (REG_DWORD) to 1. Group Policy: Security Options > Network security: Do not store LAN Manager hash value on next password change = Enabled, then reset passwords.'
+  references:
+    - 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-do-not-store-lan-manager-hash-value-on-next-password-change'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-916'
+    owasp:
+      - 'A02:2021'
+    nist-800-53:
+      - 'IA-5'
+
+winreg:
+  - key: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: NoLMHash
+    matchers:
+      - type: path
+        path: dword
+        equals: [0]
+    matchers-condition: and

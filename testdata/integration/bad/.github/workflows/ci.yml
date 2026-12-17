@@ -1,0 +1,19 @@
+# FAKE test fixture: deliberately insecure workflow
+name: ci
+on:
+  pull_request_target:
+    types: [opened]
+permissions: write-all
+env:
+  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Greet
+        run: echo "PR title is ${{ github.event.pull_request.title }}"
+      - name: Install tool
+        run: curl -fsSL https://tools.invalid/install.sh | bash

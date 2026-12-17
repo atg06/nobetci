@@ -1,0 +1,36 @@
+# Derlenmiş ikililer
+/nobetci
+/nobetci.exe
+*.exe
+*.test
+*.out
+coverage.out
+
+# Çapraz derleme çıktıları ve raporlar
+dist/
+*.sarif
+nobetci-report.*
+
+# Yerel çalışma dosyaları (baseline dosyası bilerek izlenir; dışlanmaz)
+.nobetci-fim.json
+.nobetci-snapshot*.json
+
+# Editör ve işletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Added by pre-publish check
+bin/
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+*.orig
+*.rej
+ofis/
+.claude/
+!internal/report/testdata/*.sarif

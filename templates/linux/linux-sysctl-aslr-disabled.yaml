@@ -1,0 +1,40 @@
+# Address space layout randomization is disabled. Defensive audit template (nobetci, OZ-011).
+id: linux-sysctl-aslr-disabled
+info:
+  name: 'Address space layout randomization is disabled'
+  author: nobetci
+  severity: high
+  tags:
+    - linux
+    - sysctl
+    - network
+    - hardening
+  description: 'kernel.randomize_va_space=0 turns off ASLR, making memory-corruption exploits far more reliable.'
+  remediation: 'Set ''kernel.randomize_va_space = 2''.'
+  references:
+    - 'https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html'
+    - 'https://www.cisecurity.org/cis-benchmarks'
+  classification:
+    cwe-id:
+      - 'CWE-693'
+    owasp:
+      - 'A05:2021'
+    nist-800-53:
+      - 'SI-16'
+      - 'CM-6'
+
+file:
+  - path:
+      - etc/sysctl.conf
+      - 'etc/sysctl.d/*.conf'
+    matchers:
+      - type: regex
+        regex:
+          - '(?m)^\s*kernel\.randomize_va_space\s*=\s*0\s*(#.*)?$'
+    matchers-condition: and
+
+# OZ-020: duzeltme onizlemesi (dosyaya yazilmaz; `scan --fix-preview` unified diff uretir).
+fix:
+  type: replace-line
+  match: '^(\s*kernel\.randomize_va_space\s*=\s*)0(\s*(?:#.*)?)$'
+  replace: '${1}2${2}'
